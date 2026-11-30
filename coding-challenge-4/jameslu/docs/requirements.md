@@ -51,18 +51,18 @@ Each step is its own function, in this order: lane → chargeable weight → bas
 
 | ID | Rule | Edge cases to test | WE | Test | Status |
 |---|---|---|---|---|---|
-| P-01 | Lane: different province → `CROSS_REGION` if regions differ, else `SAME_REGION` | | 0001, 0005 | | planned |
-| P-02 | Lane: same province, different district (before merger) → `SAME_PROVINCE`, same district → `LOCAL` | ward is ignored before the merger | 0002, 0003, 0006 | | planned |
+| P-01 | Lane: different province → `CROSS_REGION` if regions differ, else `SAME_REGION` | `internal/pricing/pricing_test.go` | green (`Lane`; the rule set picks district or ward in 3.1) |
+| P-02 | Lane: same province, different district (before merger) → `SAME_PROVINCE`, same district → `LOCAL` | ward is ignored before the merger | `internal/pricing/pricing_test.go` | green (`Lane`; the rule set picks district or ward in 3.1) |
 | P-03 | Vehicle of a lane comes from `fees.json` (`lanes.<LANE>.vehicle`), until the distance rule | | 0001–0017 | | planned |
-| P-04 | `volume_g = L × W × H / 5`, rounded **up** to a gram | `10×10×11 / 5 = 220` exactly; `1×1×1 / 5 = 1` | 0006 | | planned |
-| P-05 | `chargeable = max(weight_g, volume_g)`; no dimensions → `weight_g` | volume smaller than weight | 0006 | | planned |
-| P-06 | Base = `first_block` for the first `first_block_g`, plus `per_extra_block` per **started** `extra_block_g` | exactly `first_block_g` → no extra block; `first_block_g + 1` → one block; exact multiple | 0003, 0005 | | planned |
-| P-07 | Fuel price: motorbike follows the fuel named by `fees.fuel.motorbike.type`, truck by `fees.fuel.truck.type` | read the field name from data, so a third vehicle needs no code change | 0001, 0007 | | planned |
+| P-04 | `volume_g = L × W × H / 5`, rounded **up** to a gram | `10×10×11 / 5 = 220` exactly; `1×1×1 / 5 = 1` | `internal/pricing/pricing_test.go` | green |
+| P-05 | `chargeable = max(weight_g, volume_g)`; no dimensions → `weight_g` | volume smaller than weight | `internal/pricing/pricing_test.go` | green |
+| P-06 | Base = `first_block` for the first `first_block_g`, plus `per_extra_block` per **started** `extra_block_g` | exactly `first_block_g` → no extra block; `first_block_g + 1` → one block; exact multiple | `internal/pricing/pricing_test.go` | green |
+| P-07 | Fuel price: motorbike follows the fuel named by `fees.fuel.motorbike.type`, truck by `fees.fuel.truck.type` | read the field name from data, so a third vehicle needs no code change | `internal/pricing/pricing_test.go` | partial (reference price by vehicle green; price looked up by fuel type in the engine, 3.x) |
 | P-08 | Fuel board chosen by the **order date** (latest on or before) | order dated on a board's `effective_from` uses that board | 0001, 0007, 0018 | | planned |
-| P-09 | Steps = full 1,000 VND above the reference; surcharge % = `steps × surcharge_percent_per_step`, capped at `cap_percent` | price = reference → 0; reference + 999 → 0; reference + 1,000 → 1 step; far above → cap | 0007 | | planned |
-| P-10 | Surcharge = `base × percent / 100`, rounded **down** | non-integer result truncated, never rounded | 0002 (450) | | planned |
-| P-11 | Total = base + surcharge, rounded to the nearest 1,000 VND, **half up** | `x500` rounds up; `x499` down | 0001 (36,050 → 36,000), 0002 | | planned |
-| P-12 | Every intermediate value is a whole number; money never touches floating point | | | | planned |
+| P-09 | Steps = full 1,000 VND above the reference; surcharge % = `steps × surcharge_percent_per_step`, capped at `cap_percent` | price = reference → 0; reference + 999 → 0; reference + 1,000 → 1 step; far above → cap | `internal/pricing/pricing_test.go` | green |
+| P-10 | Surcharge = `base × percent / 100`, rounded **down** | non-integer result truncated, never rounded | `internal/pricing/pricing_test.go` | green |
+| P-11 | Total = base + surcharge, rounded to the nearest 1,000 VND, **half up** | `x500` rounds up; `x499` down | `internal/pricing/pricing_test.go` | green |
+| P-12 | Every intermediate value is a whole number; money never touches floating point | `internal/pricing/pricing_test.go` | green (`num` + saturating integer pricing; no float anywhere) |
 
 ## 4. Input checks (2.2.5, 2.7)
 
