@@ -1,0 +1,30 @@
+# AI log
+
+How James worked with the AI assistant (Claude Code, Claude Opus 5.5) on this
+challenge. Entries are written as the work happens. The README's "AI Tools Used"
+section is a summary of this file.
+
+## What the assistant was given
+
+- The brief (`../README.md`), the example data and the worked examples.
+- The season README (rules, scoring, bonuses).
+- The lessons from Challenge 3: the judge's review of our submission and the
+  leaderboard.
+- The instruction file [`../CLAUDE.md`](../CLAUDE.md).
+
+## Entries
+
+| Date | Asked | Assistant did | James did | How it was checked |
+|---|---|---|---|---|
+| 2026-11-20 | Plan for Challenge 4 that avoids the Challenge 3 mistakes | Read the brief and the Challenge 3 review; proposed a plan | Chose to start with the requirement matrix | — |
+| 2026-11-20 | Requirement matrix and instruction file before any code | Wrote `docs/requirements.md` (one row per rule, edge cases, interpretations, data sets to build) and `CLAUDE.md` | Reviews every row against the brief | Pending James's review |
+| 2026-12-01 | Read the brief, discuss the architecture, take lessons from Challenge 3, write a step-by-step plan | Re-read the brief, data, 22 worked examples and the 1M load file (all dated 2025-11-11, ~5 % duplicate ids, ~50 % new-format addresses); summarised the Challenge 3 review; proposed options with a recommendation; added I-19 … I-22; wrote `docs/plan.md` | Chose Go, one sequential pass, a rule set with independent date flags, solo with James presenting | Interpretations I-20 and I-21 checked against worked examples 0019 and 0016/0017 by hand; plan pending James's approval |
+| 2026-12-01 | Approve the plan and I-01 … I-22; start Phase 0 | `go.mod` (Go 1.22 floor), `data/` copy, `run.sh` (I-19 path rules, rebuilds `bin/quote` when source changes), skeleton `cmd/quote`, scenario runner (`internal/scenario`, `cmd/scenario`, `examples.sh`). Tests for the runner written first and seen failing (build error), then the runner. Vendoring `x/text` moved to step 1.1, because `go mod tidy` drops a module nothing imports yet | Approved the plan and the interpretations | `go vet`, `go test ./...` pass; `./examples.sh` reports 0/19 blocks, exit 1 (expected red); runner checked by hand with fake engines: a `36000.0` total and a wrong date are both reported per field, a correct line passes with exit 0, an engine error is reported; `run.sh` works from another directory and rejects a missing data folder with exit 2 |
+
+## Mistakes the assistant made
+
+| Date | Mistake | How it was found | What changed |
+|---|---|---|---|
+| 2026-11-20 | In the first plan it said prefixes must be tried longest first (`Thị xã` before `TX`) | While writing the matrix, it checked every pair of prefixes: because a prefix only counts when a dot or space follows, no prefix can match where a longer one should, so the order does not matter | Interpretation I-05; a normalisation test will cover each pair |
+| 2026-12-01 | Said the worked examples have 14 blocks and wrote that number into the runner test and the plan; the file has 19 blocks (22 orders) | The new test `TestLoadWorkedExamples` failed with "want 14 blocks, got 19"; recounted the file with a separate script | Test and plan corrected to 19. Lesson: a count in a test comes from the file, checked by a second means, not from memory of an earlier summary |
+| (Challenge 3) | Advised that real infrastructure is penalised, based on Challenge 2; the Challenge 3 winner used Postgres, Redpanda and Redis | Reading the Challenge 3 leaderboard | The assistant now reads each challenge's own rubric instead of carrying over the last one |
