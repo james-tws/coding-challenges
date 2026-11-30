@@ -23,12 +23,12 @@ catch what the examples cannot.
 |---|---|---|---|---|---|
 | IO-01 | `run.sh` reads one JSON order per line on stdin, writes one quote per line on stdout, in input order | empty input → empty output; last line without newline; CRLF line ends (I-17) | all | | planned |
 | IO-02 | Data folder is `./data`, or the first argument | relative path resolved against the caller's working directory, not the script's | | | planned |
-| IO-03 | Quoted line: `status:"quoted"`, the eight quote values filled, `reason:null` | | 0001 | | planned |
-| IO-04 | Rejected line keeps `order_id` and `duplicate`; `status:"rejected"`, a `reason`, the eight quote values `null` | | 0004, 0015, 0022 | | planned |
-| IO-05 | `distance_km` is `null` before the distance rule | | 0001–0017 | | planned |
-| IO-06 | Numbers are JSON integers (`36000`, never `36000.0`) | | all | | planned |
-| IO-07 | Output keys in the brief's order: `order_id, status, lane, chargeable_g, base, surcharge, total, distance_km, pickup_date, promised_date, duplicate, reason` | | all | | planned |
-| IO-08 | `order_id` is echoed exactly as given | ids with spaces, Unicode, `<`/`&`, quotes | | | planned |
+| IO-03 | Quoted line: `status:"quoted"`, the eight quote values filled, `reason:null` | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
+| IO-04 | Rejected line keeps `order_id` and `duplicate`; `status:"rejected"`, a `reason`, the eight quote values `null` | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
+| IO-05 | `distance_km` is `null` before the distance rule | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
+| IO-06 | Numbers are JSON integers (`36000`, never `36000.0`) | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
+| IO-07 | Output keys in the brief's order: `order_id, status, lane, chargeable_g, base, surcharge, total, distance_km, pickup_date, promised_date, duplicate, reason` | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
+| IO-08 | `order_id` is echoed exactly as given | ids with spaces, Unicode, `<`/`&`, quotes | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
 
 ## 2. Name normalisation (2.2.1)
 
@@ -37,12 +37,12 @@ and from the input. Comparisons always use the normalised form.
 
 | ID | Rule | Edge cases to test | WE | Test | Status |
 |---|---|---|---|---|---|
-| N-01 | Unicode NFC first | an NFD input name equals its NFC data name (defensive: the brief promises NFC) | | | planned |
-| N-02 | Trim, collapse every run of whitespace to one space | leading/trailing tabs, double spaces inside | | | planned |
-| N-03 | Ignore case, including Vietnamese letters | `ĐỒNG NAI` = `Đồng Nai`, `hồ chí minh` | | | planned |
-| N-04 | Drop **one** leading prefix from the list: Tỉnh, Thành phố, TP, Quận, Q, Huyện, H, Thị xã, TX, Phường, P, Xã, X, Thị trấn, TT | `TP. Quận 1` drops only `TP` | 0002 | | planned |
-| N-05 | A prefix counts only when a dot, a space, or both follow it | `Quận 1` = `Q.1` = `Q. 1` = `q 1`; `Q1` is **not** `1`; `Hà Nội` keeps its `H`; `Huế` keeps its `H` | 0002 | | planned |
-| N-06 | No abbreviation expansion | `HCM` is not `Hồ Chí Minh` → UNKNOWN_PROVINCE | | | planned |
+| N-01 | Unicode NFC first | an NFD input name equals its NFC data name (defensive: the brief promises NFC) | `internal/names/names_test.go` | green |
+| N-02 | Trim, collapse every run of whitespace to one space | leading/trailing tabs, double spaces inside | `internal/names/names_test.go` | green |
+| N-03 | Ignore case, including Vietnamese letters | `ĐỒNG NAI` = `Đồng Nai`, `hồ chí minh` | `internal/names/names_test.go` | green |
+| N-04 | Drop **one** leading prefix from the list: Tỉnh, Thành phố, TP, Quận, Q, Huyện, H, Thị xã, TX, Phường, P, Xã, X, Thị trấn, TT | `TP. Quận 1` drops only `TP` | `internal/names/names_test.go` | green |
+| N-05 | A prefix counts only when a dot, a space, or both follow it | `Quận 1` = `Q.1` = `Q. 1` = `q 1`; `Q1` is **not** `1`; `Hà Nội` keeps its `H`; `Huế` keeps its `H` | `internal/names/names_test.go` | green |
+| N-06 | No abbreviation expansion | `HCM` is not `Hồ Chí Minh` → UNKNOWN_PROVINCE | `internal/names/names_test.go` | green |
 
 ## 3. Pricing (2.2)
 
@@ -75,8 +75,8 @@ next check runs.
 | V-02 | NO_PRICE_BOARD: dated before the first fuel board | dated exactly on the first board → priced | 0004 | | planned |
 | V-03 | UNKNOWN_PROVINCE: province (normalised) not in `provinces.json` | applies before and after the merger | | | planned |
 | V-04 | MISSING_DISTRICT: before the merger, district missing on either address (I-01) | after the merger a missing district means new format, not an error | | | planned |
-| V-05 | BAD_WEIGHT unless `weight_g` is a positive whole number (I-02) | missing, `null`, `"1500"`, `true`, `1.5`, `0`, `-1`, `-0` → BAD; `1500.0` → OK | | | planned |
-| V-06 | BAD_DIMENSIONS when at least one dimension is given and not all three are positive whole numbers (I-03) | one or two dimensions; a `null` dimension counts as missing; all three `null` → no dimensions | | | planned |
+| V-05 | BAD_WEIGHT unless `weight_g` is a positive whole number (I-02) | missing, `null`, `"1500"`, `true`, `1.5`, `0`, `-1`, `-0` → BAD; `1500.0` → OK | `internal/order/order_test.go` | green (parsing; check order in 3.1) |
+| V-06 | BAD_DIMENSIONS when at least one dimension is given and not all three are positive whole numbers (I-03) | one or two dimensions; a `null` dimension counts as missing; all three `null` → no dimensions | `internal/order/order_test.go` | green (parsing; check order in 3.1) |
 | V-07 | The ward is not used before the merger | a pre-merger ward absent from the mapping is still quoted | 0015–0017 | | planned |
 
 ## 5. Dispatch (2.3)
@@ -143,7 +143,7 @@ From the `effective_from` of `roads.json`.
 
 | ID | Rule | How we check it | Status |
 |---|---|---|---|
-| T-01 | One "latest board on or before the date" lookup serves fuel and capacity | single function, used by both; unit test with unsorted boards | planned |
+| T-01 | One "latest board on or before the date" lookup serves fuel and capacity | single function, used by both; unit test with unsorted boards | green (`dataset.Boards.LatestOnOrBefore`, `internal/dataset/board_test.go`; used for capacity in 4.2) |
 | T-02 | The order date chooses the rule set; merger and roads dates are read from data and handled the same way | engine runs correctly on data sets with other dates, including roads **before** the merger (section 11) | planned |
 | T-03 | Nothing reads the system clock | test or lint rule that fails on any clock call in the engine | planned |
 | T-04 | No value from `data/` appears in the code | grep the source for every number and name in `data/`; run all tests on a second data set with different values | planned |
@@ -210,6 +210,7 @@ our reading and why. **James decides each one before it is coded.**
 | I-20 | Transit days when the distance rule picks another vehicle | Still the lane's `transit_days`, plus the distance days | 2.5.4 "the lane and the base fee do not change"; order-0019 (truck, SAME_PROVINCE) is promised 1 day later |
 | I-21 | Hub during the pickup-day search | Recomputed for each candidate day, together with that day's capacity board | 2.4.6 and order-0017: day 06-30 books Bình Dương, day 07-01 books Hồ Chí Minh |
 | I-22 | Format of the judge's live-change scenario file | The format of `examples/worked-examples.json` (blocks, each from empty hubs); our runner takes any file and any data folder | 3.1 asks for one command for the worked examples; the judge "runs a scenario file" |
+| I-23 | Layout of an output line | Exactly the brief's example layout: `{"key": value, "key": value}` with a space after each `:` and `,`; non-ASCII text written as is, not `\u` escaped. Approved by James on 2026-12-01 | Any JSON parser reads it the same; a text diff against the brief's lines also matches |
 
 ## 14. Decisions
 
