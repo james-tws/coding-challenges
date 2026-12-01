@@ -53,12 +53,12 @@ Each step is its own function, in this order: lane → chargeable weight → bas
 |---|---|---|---|---|---|
 | P-01 | Lane: different province → `CROSS_REGION` if regions differ, else `SAME_REGION` | `internal/pricing/pricing_test.go` | green (`Lane`; the rule set picks district or ward in 3.1) |
 | P-02 | Lane: same province, different district (before merger) → `SAME_PROVINCE`, same district → `LOCAL` | ward is ignored before the merger | `internal/pricing/pricing_test.go` | green (`Lane`; the rule set picks district or ward in 3.1) |
-| P-03 | Vehicle of a lane comes from `fees.json` (`lanes.<LANE>.vehicle`), until the distance rule | | 0001–0017 | | planned |
+| P-03 | Vehicle of a lane comes from `fees.json` (`lanes.<LANE>.vehicle`), until the distance rule | `internal/engine/price_test.go` | green |
 | P-04 | `volume_g = L × W × H / 5`, rounded **up** to a gram | `10×10×11 / 5 = 220` exactly; `1×1×1 / 5 = 1` | `internal/pricing/pricing_test.go` | green |
 | P-05 | `chargeable = max(weight_g, volume_g)`; no dimensions → `weight_g` | volume smaller than weight | `internal/pricing/pricing_test.go` | green |
 | P-06 | Base = `first_block` for the first `first_block_g`, plus `per_extra_block` per **started** `extra_block_g` | exactly `first_block_g` → no extra block; `first_block_g + 1` → one block; exact multiple | `internal/pricing/pricing_test.go` | green |
-| P-07 | Fuel price: motorbike follows the fuel named by `fees.fuel.motorbike.type`, truck by `fees.fuel.truck.type` | read the field name from data, so a third vehicle needs no code change | `internal/pricing/pricing_test.go` | partial (reference price by vehicle green; price looked up by fuel type in the engine, 3.x) |
-| P-08 | Fuel board chosen by the **order date** (latest on or before) | order dated on a board's `effective_from` uses that board | 0001, 0007, 0018 | | planned |
+| P-07 | Fuel price: motorbike follows the fuel named by `fees.fuel.motorbike.type`, truck by `fees.fuel.truck.type` | read the field name from data, so a third vehicle needs no code change | `internal/engine/price_test.go` | green |
+| P-08 | Fuel board chosen by the **order date** (latest on or before) | order dated on a board's `effective_from` uses that board | `internal/engine/price_test.go` | green |
 | P-09 | Steps = full 1,000 VND above the reference; surcharge % = `steps × surcharge_percent_per_step`, capped at `cap_percent` | price = reference → 0; reference + 999 → 0; reference + 1,000 → 1 step; far above → cap | `internal/pricing/pricing_test.go` | green |
 | P-10 | Surcharge = `base × percent / 100`, rounded **down** | non-integer result truncated, never rounded | `internal/pricing/pricing_test.go` | green |
 | P-11 | Total = base + surcharge, rounded to the nearest 1,000 VND, **half up** | `x500` rounds up; `x499` down | `internal/pricing/pricing_test.go` | green |
@@ -71,13 +71,13 @@ next check runs.
 
 | ID | Rule | Edge cases to test | WE | Test | Status |
 |---|---|---|---|---|---|
-| V-01 | Order: NO_PRICE_BOARD → UNKNOWN_PROVINCE → MISSING_DISTRICT (before merger only) → BAD_WEIGHT → BAD_DIMENSIONS | an order failing several checks reports the earliest; `to` failing an early check beats `from` failing a later one | | | planned |
-| V-02 | NO_PRICE_BOARD: dated before the first fuel board | dated exactly on the first board → priced | 0004 | | planned |
-| V-03 | UNKNOWN_PROVINCE: province (normalised) not in `provinces.json` | applies before and after the merger | | | planned |
-| V-04 | MISSING_DISTRICT: before the merger, district missing on either address (I-01) | after the merger a missing district means new format, not an error | | | planned |
-| V-05 | BAD_WEIGHT unless `weight_g` is a positive whole number (I-02) | missing, `null`, `"1500"`, `true`, `1.5`, `0`, `-1`, `-0` → BAD; `1500.0` → OK | `internal/order/order_test.go` | green (parsing; check order in 3.1) |
-| V-06 | BAD_DIMENSIONS when at least one dimension is given and not all three are positive whole numbers (I-03) | one or two dimensions; a `null` dimension counts as missing; all three `null` → no dimensions | `internal/order/order_test.go` | green (parsing; check order in 3.1) |
-| V-07 | The ward is not used before the merger | a pre-merger ward absent from the mapping is still quoted | 0015–0017 | | planned |
+| V-01 | Order: NO_PRICE_BOARD → UNKNOWN_PROVINCE → MISSING_DISTRICT (before merger only) → BAD_WEIGHT → BAD_DIMENSIONS | an order failing several checks reports the earliest; `to` failing an early check beats `from` failing a later one | `internal/engine/price_test.go` | green |
+| V-02 | NO_PRICE_BOARD: dated before the first fuel board | dated exactly on the first board → priced | `internal/engine/price_test.go` | green |
+| V-03 | UNKNOWN_PROVINCE: province (normalised) not in `provinces.json` | applies before and after the merger | `internal/engine/price_test.go` | green |
+| V-04 | MISSING_DISTRICT: before the merger, district missing on either address (I-01) | after the merger a missing district means new format, not an error | `internal/engine/price_test.go` | green |
+| V-05 | BAD_WEIGHT unless `weight_g` is a positive whole number (I-02) | missing, `null`, `"1500"`, `true`, `1.5`, `0`, `-1`, `-0` → BAD; `1500.0` → OK | `internal/order/order_test.go`, `internal/engine/price_test.go` | green |
+| V-06 | BAD_DIMENSIONS when at least one dimension is given and not all three are positive whole numbers (I-03) | one or two dimensions; a `null` dimension counts as missing; all three `null` → no dimensions | `internal/order/order_test.go`, `internal/engine/price_test.go` | green |
+| V-07 | The ward is not used before the merger | a pre-merger ward absent from the mapping is still quoted | `internal/engine/price_test.go` | green |
 
 ## 5. Dispatch (2.3)
 
@@ -99,13 +99,13 @@ The merger date is the `effective_from` of `mapping.csv`, read from the file.
 
 | ID | Rule | Edge cases to test | WE | Test | Status |
 |---|---|---|---|---|---|
-| M-01 | Dated on or after the merger: convert **both** addresses before working out the lane | dated exactly on the merger date | 0007, 0014 | | planned |
-| M-02 | Address with a district = old format; no district (absent or empty) = new format | one order mixing both formats | 0008, 0018 | | planned |
-| M-03 | New format: (province, ward) must be a new address of the mapping, else UNKNOWN_NEW_ADDRESS | ward missing; retired province such as `Bình Dương` in new format | 0008 | | planned |
-| M-04 | Old format after the merger: (province, district, ward) must be a row of the mapping, else UNKNOWN_WARD | ward missing on an old-format address | | | planned |
-| M-05 | After the merger, LOCAL = same new province and same new ward | two old wards merged into one new ward → LOCAL | 0009, 0010 | | planned |
-| M-06 | Before the merger: no conversion, district required on both, district rule for LOCAL | | 0001–0006 | | planned |
-| M-07 | Mapping checks run after the input checks; `from` before `to` | `from` UNKNOWN_NEW_ADDRESS beats `to` UNKNOWN_WARD | | | planned |
+| M-01 | Dated on or after the merger: convert **both** addresses before working out the lane | dated exactly on the merger date | `internal/engine/price_test.go` | green |
+| M-02 | Address with a district = old format; no district (absent or empty) = new format | one order mixing both formats | `internal/engine/price_test.go` | green |
+| M-03 | New format: (province, ward) must be a new address of the mapping, else UNKNOWN_NEW_ADDRESS | ward missing; retired province such as `Bình Dương` in new format | `internal/engine/price_test.go` | green |
+| M-04 | Old format after the merger: (province, district, ward) must be a row of the mapping, else UNKNOWN_WARD | ward missing on an old-format address | `internal/engine/price_test.go` | green |
+| M-05 | After the merger, LOCAL = same new province and same new ward | two old wards merged into one new ward → LOCAL | `internal/engine/price_test.go` | green |
+| M-06 | Before the merger: no conversion, district required on both, district rule for LOCAL | `internal/engine/price_test.go` | green |
+| M-07 | Mapping checks run after the input checks; `from` before `to` | `from` UNKNOWN_NEW_ADDRESS beats `to` UNKNOWN_WARD | `internal/engine/price_test.go` | green |
 | M-08 | From the merger date a motorbike order uses the hub of its new province | | 0014 | | planned |
 | M-09 | An older order that slips to or past the merger date is picked up from the hub its province has **on that day**; lane and price unchanged (I-06) | Bình Dương order slipping to the merger day books Hồ Chí Minh | 0016–0017 | | planned |
 | M-10 | Truck hubs do not change (I-12) | | | | planned |
@@ -123,13 +123,13 @@ From the `effective_from` of `roads.json`.
 
 | ID | Rule | Edge cases to test | WE | Test | Status |
 |---|---|---|---|---|---|
-| X-01 | Depot: old format → its province; new format → the old province of the wards that became its ward (from the mapping) | | 0018–0021 | | planned |
-| X-02 | Distance = shortest route over any number of roads; roads go both ways; same depot = 0 km | the shortest route is **not** the direct road (required test); a road listed only as B→A | 0020 | | planned |
-| X-03 | NO_ROUTE when no route joins the depots; a depot absent from `roads.json` has no route to another depot; runs after the mapping checks | same depot that is absent from `roads.json` → 0 km, not NO_ROUTE (I-13) | 0022 | | planned |
-| X-04 | Motorbike when distance ≤ `motorbike_max_km`, else truck; the vehicle picks fuel and hub; motorbike hub = new province, not the depot; lane and base unchanged | distance exactly at the limit → motorbike | 0018, 0019 | | planned |
-| X-05 | Promised date + 1 day per **full** `extra_day_km` of distance | 499 → 0, 500 → 1, 1,630 → 3 | 0021 | | planned |
-| X-06 | Dated before the rule: lane vehicle, no extra days, `distance_km: null`, whenever picked up | pre-rule order picked up after the rule date | 0018 dated 08-31 (brief text only, not in the JSON) | | planned |
-| X-07 | A distance is searched once per pair of depots (cache) | | | | planned |
+| X-01 | Depot: old format → its province; new format → the old province of the wards that became its ward (from the mapping) | `internal/engine/price_test.go` | green |
+| X-02 | Distance = shortest route over any number of roads; roads go both ways; same depot = 0 km | the shortest route is **not** the direct road (required test); a road listed only as B→A | `internal/route/route_test.go`, `internal/engine/price_test.go` | green |
+| X-03 | NO_ROUTE when no route joins the depots; a depot absent from `roads.json` has no route to another depot; runs after the mapping checks | same depot that is absent from `roads.json` → 0 km, not NO_ROUTE (I-13) | `internal/route/route_test.go`, `internal/engine/price_test.go` | green |
+| X-04 | Motorbike when distance ≤ `motorbike_max_km`, else truck; the vehicle picks fuel and hub; motorbike hub = new province, not the depot; lane and base unchanged | distance exactly at the limit → motorbike | `internal/engine/price_test.go` | green |
+| X-05 | Promised date + 1 day per **full** `extra_day_km` of distance | 499 → 0, 500 → 1, 1,630 → 3 | `internal/engine/price_test.go` | green |
+| X-06 | Dated before the rule: lane vehicle, no extra days, `distance_km: null`, whenever picked up | pre-rule order picked up after the rule date | `internal/engine/price_test.go` | partial (lane vehicle and null distance green; picked up after the rule date in 4.2) |
+| X-07 | A distance is searched once per pair of depots (cache) | `internal/route/route_test.go` | green (`Searches()` counts one search per pair) |
 
 ## 9. Running as a service (2.8)
 
@@ -144,7 +144,7 @@ From the `effective_from` of `roads.json`.
 | ID | Rule | How we check it | Status |
 |---|---|---|---|
 | T-01 | One "latest board on or before the date" lookup serves fuel and capacity | single function, used by both; unit test with unsorted boards | green (`dataset.Boards.LatestOnOrBefore`, `internal/dataset/board_test.go`; used for capacity in 4.2) |
-| T-02 | The order date chooses the rule set; merger and roads dates are read from data and handled the same way | engine runs correctly on data sets with other dates, including roads **before** the merger (section 11) | planned |
+| T-02 | The order date chooses the rule set; merger and roads dates are read from data and handled the same way | engine runs correctly on data sets with other dates, including roads **before** the merger (section 11) | partial (`TestRoadsBeforeTheMerger`, `TestRulesFollowTheDatesInTheData`; other data sets in Phase 5) |
 | T-03 | Nothing reads the system clock | test or lint rule that fails on any clock call in the engine | planned |
 | T-04 | No value from `data/` appears in the code | grep the source for every number and name in `data/`; run all tests on a second data set with different values | planned |
 | T-05 | A quote depends only on the order, the data files, and the earlier orders of the run | same input twice → identical output | planned |
