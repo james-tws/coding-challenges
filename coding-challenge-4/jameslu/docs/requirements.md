@@ -225,10 +225,10 @@ file, identical output; all 111 hand-computed lines above pass on both.
 | DEL-01 | `run.sh` as in 2.7 | green |
 | DEL-02 | Tests: BC-01, BC-02, a hub that fills up, a duplicate order, a route that is not the direct road | green (hub fills: `TestAHubFillsUp`; duplicate: `TestADuplicateOrder`; not the direct road: `TestShortestRouteIsNotTheDirectRoad`; BC-01, BC-02) |
 | DEL-03 | One command that runs `examples/worked-examples.json` against the engine, each block from empty hubs | green (`./examples.sh`: 19/19 blocks, 22/22 lines) |
-| DEL-04 | README: diagram of the engine; how the merger date is handled and why; answer to the scale question (what runs in parallel, what keeps arrival order, where state lives, for 20M orders on several machines) | planned |
-| DEL-05 | README: how we worked with AI — what we gave it (instruction files kept in the repo), what it did, what we did, how we checked, **one real mistake and how we found it** (from `docs/ai-log.md`) | planned |
-| DEL-06 | Season README template sections (team, how to run, how to test, approach, trade-offs, AI tools) | planned |
-| DEL-07 | TDD commit history: a failing-test commit before each implementation commit | planned |
+| DEL-04 | README: diagram of the engine; how the merger date is handled and why; answer to the scale question (what runs in parallel, what keeps arrival order, where state lives, for 20M orders on several machines) | green (`README.md`: Approach, How the merger date is handled, The scale question) |
+| DEL-05 | README: how we worked with AI — what we gave it (instruction files kept in the repo), what it did, what we did, how we checked, **one real mistake and how we found it** (from `docs/ai-log.md`) | green (`README.md`: Working with AI) |
+| DEL-06 | Season README template sections (team, how to run, how to test, approach, trade-offs, AI tools) | green (`README.md`; the PR description is written after the Deadline) |
+| DEL-07 | TDD commit history: a failing-test commit before each implementation commit | green so far (`docs/demo-transcript.md`, last section); keep it for every later change |
 | DEL-08 | Every commit before the Deadline; PR opened after it | planned |
 | DEL-09 | Live rule change rehearsed: several 10-minute mock changes, each touching one place | planned |
 
