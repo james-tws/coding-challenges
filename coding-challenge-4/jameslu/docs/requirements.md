@@ -137,7 +137,7 @@ From the `effective_from` of `roads.json`.
 |---|---|---|---|---|
 | S-01 | A repeated `order_id` (quoted **or** rejected) prints its first line again with `duplicate: true`, even if the rest differs (required test) | `internal/engine/dispatch_test.go` | green |
 | S-02 | A duplicate takes no capacity | `internal/engine/dispatch_test.go` | green |
-| S-03 | 1,000,000 orders from `load/` in under 60 s on a laptop | run by hand, see `docs/ai-log.md` | partial (4.3 s, 476 MB peak on an M2 Pro; benchmark script and README in Phase 6) |
+| S-03 | 1,000,000 orders from `load/` in under 60 s on a laptop | `./bench.sh` (unzips into `bin/`, builds first, times `./run.sh ../load/data`, counts lines, runs the invariant checker) | green (2026-12-08, Apple M2 Pro, 16 GB, Go 1.27: 4.33–4.40 s over 3 runs, 439–462 MB peak RSS; 1,000,000 lines; 0 violations. Live heap at the last GC 248 MB, mostly the first answer per `order_id`; the rest is GC headroom: `GOGC=50` gives 367 MB at the same speed. No tuning needed, so step 6.2 was skipped) |
 
 ## 10. Temporal and data-driven design (1.2, 2.1, 3.2)
 
