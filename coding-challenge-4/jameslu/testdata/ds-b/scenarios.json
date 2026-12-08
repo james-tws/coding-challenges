@@ -1,0 +1,328 @@
+[
+ {
+  "name": "b-cap-below-one-step-pair",
+  "orders": [
+   {
+    "order_id": "b01",
+    "created_at": "2025-06-30",
+    "weight_g": 1500,
+    "from": {
+     "ward": "Phú Cường",
+     "district": "Thủ Dầu Một",
+     "province": "Bình Dương"
+    },
+    "to": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    }
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "b01",
+    "status": "quoted",
+    "lane": "SAME_REGION",
+    "chargeable_g": 1500,
+    "base": 41000,
+    "surcharge": 2050,
+    "total": 43000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-07-01",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "name": "b-local-weight-beats-volume",
+  "orders": [
+   {
+    "order_id": "b02",
+    "created_at": "2025-06-30",
+    "weight_g": 800,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Q.1",
+     "province": "TP Hồ Chí Minh"
+    },
+    "length_cm": 10,
+    "width_cm": 10,
+    "height_cm": 13
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "b02",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 800,
+    "base": 15000,
+    "surcharge": 750,
+    "total": 16000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "name": "b-volume-rounds-up",
+  "orders": [
+   {
+    "order_id": "b03",
+    "created_at": "2025-06-30",
+    "weight_g": 100,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Q.1",
+     "province": "TP Hồ Chí Minh"
+    },
+    "length_cm": 7,
+    "width_cm": 7,
+    "height_cm": 11
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "b03",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 108,
+    "base": 12000,
+    "surcharge": 600,
+    "total": 13000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "name": "b-volume-beats-weight",
+  "orders": [
+   {
+    "order_id": "b04",
+    "created_at": "2025-06-30",
+    "weight_g": 400,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Q.1",
+     "province": "TP Hồ Chí Minh"
+    },
+    "length_cm": 30,
+    "width_cm": 20,
+    "height_cm": 10
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "b04",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 1200,
+    "base": 16500,
+    "surcharge": 825,
+    "total": 17000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "name": "b-first-block-boundary",
+  "orders": [
+   {
+    "order_id": "b05",
+    "created_at": "2025-06-30",
+    "weight_g": 500,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Q.1",
+     "province": "TP Hồ Chí Minh"
+    }
+   },
+   {
+    "order_id": "b06",
+    "created_at": "2025-06-30",
+    "weight_g": 501,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Q.1",
+     "province": "TP Hồ Chí Minh"
+    }
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "b05",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 500,
+    "base": 12000,
+    "surcharge": 600,
+    "total": 13000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   },
+   {
+    "order_id": "b06",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 501,
+    "base": 13500,
+    "surcharge": 675,
+    "total": 14000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "name": "b-total-half-up",
+  "orders": [
+   {
+    "order_id": "b07",
+    "created_at": "2025-07-03",
+    "weight_g": 750,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Tân Phong",
+     "district": "Quận 7",
+     "province": "Hồ Chí Minh"
+    }
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "b07",
+    "status": "quoted",
+    "lane": "SAME_PROVINCE",
+    "chargeable_g": 750,
+    "base": 20500,
+    "surcharge": 0,
+    "total": 21000,
+    "distance_km": null,
+    "pickup_date": "2025-07-03",
+    "promised_date": "2025-07-05",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "name": "b-one-step-below-cap",
+  "orders": [
+   {
+    "order_id": "b08",
+    "created_at": "2025-07-03",
+    "weight_g": 1000,
+    "from": {
+     "ward": "Hàng Bạc",
+     "district": "Hoàn Kiếm",
+     "province": "Hà Nội"
+    },
+    "to": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    }
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "b08",
+    "status": "quoted",
+    "lane": "CROSS_REGION",
+    "chargeable_g": 1000,
+    "base": 42000,
+    "surcharge": 1680,
+    "total": 44000,
+    "distance_km": null,
+    "pickup_date": "2025-07-03",
+    "promised_date": "2025-07-07",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "name": "b-distance-rule-other-transit",
+  "orders": [
+   {
+    "order_id": "b09",
+    "created_at": "2025-09-08",
+    "weight_g": 1000,
+    "from": {
+     "ward": "Hàng Bạc",
+     "district": "Hoàn Kiếm",
+     "province": "Hà Nội"
+    },
+    "to": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    }
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "b09",
+    "status": "quoted",
+    "lane": "CROSS_REGION",
+    "chargeable_g": 1000,
+    "base": 42000,
+    "surcharge": 2100,
+    "total": 44000,
+    "distance_km": 1630,
+    "pickup_date": "2025-09-08",
+    "promised_date": "2025-09-15",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,367 @@
+[
+ {
+  "name": "e-prefix-case-spacing-nfd",
+  "orders": [
+   {
+    "order_id": "e01",
+    "created_at": "2025-06-30",
+    "weight_g": 800,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "bến thành",
+     "district": "q 1",
+     "province": "thành phố hồ chí minh"
+    }
+   },
+   {
+    "order_id": "e02",
+    "created_at": "2025-06-30",
+    "weight_g": 800,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Q. 1",
+     "province": "  TP.  Hồ  Chí   Minh "
+    }
+   },
+   {
+    "order_id": "e03",
+    "created_at": "2025-06-30",
+    "weight_g": 800,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    }
+   },
+   {
+    "order_id": "e04",
+    "created_at": "2025-06-30",
+    "weight_g": 800,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Q1",
+     "province": "Hồ Chí Minh"
+    }
+   },
+   {
+    "order_id": "e05",
+    "created_at": "2025-06-30",
+    "weight_g": 800,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Quận 1",
+     "province": "HCM"
+    }
+   },
+   {
+    "order_id": "e06",
+    "created_at": "2025-06-30",
+    "weight_g": 800,
+    "from": {
+     "ward": "Bến Nghé",
+     "district": "Quận 1",
+     "province": "Hồ Chí Minh"
+    },
+    "to": {
+     "ward": "Bến Thành",
+     "district": "Quận 1",
+     "province": "Tỉnh TP Hồ Chí Minh"
+    }
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "e01",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 800,
+    "base": 15000,
+    "surcharge": 450,
+    "total": 15000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   },
+   {
+    "order_id": "e02",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 800,
+    "base": 15000,
+    "surcharge": 450,
+    "total": 15000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   },
+   {
+    "order_id": "e03",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 800,
+    "base": 15000,
+    "surcharge": 450,
+    "total": 15000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   },
+   {
+    "order_id": "e04",
+    "status": "quoted",
+    "lane": "SAME_PROVINCE",
+    "chargeable_g": 800,
+    "base": 22000,
+    "surcharge": 660,
+    "total": 23000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-07-01",
+    "duplicate": false,
+    "reason": null
+   },
+   {
+    "order_id": "e05",
+    "status": "rejected",
+    "lane": null,
+    "chargeable_g": null,
+    "base": null,
+    "surcharge": null,
+    "total": null,
+    "distance_km": null,
+    "pickup_date": null,
+    "promised_date": null,
+    "duplicate": false,
+    "reason": "UNKNOWN_PROVINCE"
+   },
+   {
+    "order_id": "e06",
+    "status": "rejected",
+    "lane": null,
+    "chargeable_g": null,
+    "base": null,
+    "surcharge": null,
+    "total": null,
+    "distance_km": null,
+    "pickup_date": null,
+    "promised_date": null,
+    "duplicate": false,
+    "reason": "UNKNOWN_PROVINCE"
+   }
+  ]
+ },
+ {
+  "name": "e-more-prefixes",
+  "orders": [
+   {
+    "order_id": "e07",
+    "created_at": "2025-06-30",
+    "weight_g": 1500,
+    "from": {
+     "ward": "Phú Cường",
+     "district": "TP. Thủ Dầu Một",
+     "province": "Tỉnh Bình Dương"
+    },
+    "to": {
+     "ward": "Chánh Nghĩa",
+     "district": "Thủ Dầu Một",
+     "province": "bình dương"
+    }
+   },
+   {
+    "order_id": "e08",
+    "created_at": "2025-06-30",
+    "weight_g": 1000,
+    "from": {
+     "ward": "Hàng Bạc",
+     "district": "Hoàn Kiếm",
+     "province": "hà nội"
+    },
+    "to": {
+     "ward": "Hàng Đào",
+     "district": "H. Hoàn Kiếm",
+     "province": "Hà Nội"
+    }
+   },
+   {
+    "order_id": "e09",
+    "created_at": "2025-06-30",
+    "weight_g": 1000,
+    "from": {
+     "ward": "Hàng Bạc",
+     "district": "Thị xã Hoàn Kiếm",
+     "province": "Hà Nội"
+    },
+    "to": {
+     "ward": "Hàng Đào",
+     "district": "TX Hoàn Kiếm",
+     "province": "Hà Nội"
+    }
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "e07",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 1500,
+    "base": 18000,
+    "surcharge": 540,
+    "total": 19000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   },
+   {
+    "order_id": "e08",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 1000,
+    "base": 15000,
+    "surcharge": 450,
+    "total": 15000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   },
+   {
+    "order_id": "e09",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 1000,
+    "base": 15000,
+    "surcharge": 450,
+    "total": 15000,
+    "distance_km": null,
+    "pickup_date": "2025-06-30",
+    "promised_date": "2025-06-30",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ },
+ {
+  "name": "e-after-the-merger",
+  "orders": [
+   {
+    "order_id": "e10",
+    "created_at": "2025-07-07",
+    "weight_g": 1500,
+    "from": {
+     "ward": "P. Phú Cường",
+     "district": "Thủ Dầu Một",
+     "province": "tỉnh bình dương"
+    },
+    "to": {
+     "ward": "phường sài gòn",
+     "province": "TP Hồ Chí Minh"
+    }
+   },
+   {
+    "order_id": "e11",
+    "created_at": "2025-07-07",
+    "weight_g": 1000,
+    "from": {
+     "ward": "X. Hoàn Kiếm",
+     "province": "Hà Nội"
+    },
+    "to": {
+     "ward": "Thị trấn Hoàn Kiếm",
+     "province": "hà  nội"
+    }
+   },
+   {
+    "order_id": "e12",
+    "created_at": "2025-07-07",
+    "weight_g": 800,
+    "from": {
+     "ward": "bến nghé",
+     "district": "Q.1",
+     "province": "hồ chí minh"
+    },
+    "to": {
+     "ward": "SÀI GÒN",
+     "province": "HỒ CHÍ MINH"
+    }
+   }
+  ],
+  "expected": [
+   {
+    "order_id": "e10",
+    "status": "quoted",
+    "lane": "SAME_PROVINCE",
+    "chargeable_g": 1500,
+    "base": 26000,
+    "surcharge": 0,
+    "total": 26000,
+    "distance_km": null,
+    "pickup_date": "2025-07-07",
+    "promised_date": "2025-07-08",
+    "duplicate": false,
+    "reason": null
+   },
+   {
+    "order_id": "e11",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 1000,
+    "base": 15000,
+    "surcharge": 0,
+    "total": 15000,
+    "distance_km": null,
+    "pickup_date": "2025-07-07",
+    "promised_date": "2025-07-07",
+    "duplicate": false,
+    "reason": null
+   },
+   {
+    "order_id": "e12",
+    "status": "quoted",
+    "lane": "LOCAL",
+    "chargeable_g": 800,
+    "base": 15000,
+    "surcharge": 0,
+    "total": 15000,
+    "distance_km": null,
+    "pickup_date": "2025-07-07",
+    "promised_date": "2025-07-07",
+    "duplicate": false,
+    "reason": null
+   }
+  ]
+ }
+]

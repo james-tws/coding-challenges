@@ -1,0 +1,16 @@
+{
+  "first_block_g": 500,
+  "extra_block_g": 250,
+  "lanes": {
+    "LOCAL": {"first_block": 12000, "per_extra_block": 1500, "vehicle": "motorbike", "transit_days": 0},
+    "SAME_PROVINCE": {"first_block": 18000, "per_extra_block": 2500, "vehicle": "motorbike", "transit_days": 2},
+    "SAME_REGION": {"first_block": 27000, "per_extra_block": 3500, "vehicle": "truck", "transit_days": 1},
+    "CROSS_REGION": {"first_block": 33000, "per_extra_block": 4500, "vehicle": "truck", "transit_days": 4}
+  },
+  "fuel": {
+    "motorbike": {"type": "petrol", "reference_price": 19000},
+    "truck": {"type": "diesel", "reference_price": 17000}
+  },
+  "surcharge_percent_per_step": 4,
+  "cap_percent": 5
+}

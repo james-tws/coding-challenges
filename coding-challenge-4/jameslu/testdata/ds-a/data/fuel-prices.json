@@ -1,0 +1,5 @@
+[
+  {"effective_from": "2025-10-01", "petrol_grade": "RON95-III", "petrol": 30000, "diesel_grade": "DO 0.05S", "diesel": 25000},
+  {"effective_from": "2025-05-10", "petrol_grade": "RON95-III", "petrol": 22000, "diesel_grade": "DO 0.05S", "diesel": 21000},
+  {"effective_from": "2025-08-01", "petrol_grade": "RON95-III", "petrol": 23999, "diesel_grade": "DO 0.05S", "diesel": 19999}
+]

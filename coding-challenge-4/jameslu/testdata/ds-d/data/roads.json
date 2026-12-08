@@ -1,0 +1,15 @@
+{
+  "effective_from": "2025-09-01",
+  "motorbike_max_km": 50,
+  "extra_day_km": 100,
+  "roads": [
+    {"from": "Hà Nội", "to": "Hải Dương", "km": 110},
+    {"from": "Hà Nội", "to": "Hưng Yên", "km": 60},
+    {"from": "Hưng Yên", "to": "Hải Dương", "km": 40},
+    {"from": "Hà Nội", "to": "Bắc Ninh", "km": 30},
+    {"from": "Bắc Ninh", "to": "Hải Dương", "km": 50},
+    {"from": "Hải Dương", "to": "Hải Phòng", "km": 60},
+    {"from": "Cần Thơ", "to": "Hậu Giang", "km": 40},
+    {"from": "Vĩnh Long", "to": "Cần Thơ", "km": 35}
+  ]
+}

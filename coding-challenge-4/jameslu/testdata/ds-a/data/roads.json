@@ -1,0 +1,11 @@
+{
+  "effective_from": "2025-08-10",
+  "motorbike_max_km": 40,
+  "extra_day_km": 300,
+  "roads": [
+    {"from": "Bình Dương", "to": "Hồ Chí Minh", "km": 30},
+    {"from": "Hồ Chí Minh", "to": "Đồng Nai", "km": 45},
+    {"from": "Đồng Nai", "to": "Bình Dương", "km": 10},
+    {"from": "Hồ Chí Minh", "to": "Hà Nội", "km": 1700}
+  ]
+}
