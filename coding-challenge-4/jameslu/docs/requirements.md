@@ -21,14 +21,14 @@ catch what the examples cannot.
 
 | ID | Rule | Edge cases to test | WE | Test | Status |
 |---|---|---|---|---|---|
-| IO-01 | `run.sh` reads one JSON order per line on stdin, writes one quote per line on stdout, in input order | empty input → empty output; last line without newline; CRLF line ends (I-17) | all | | planned |
-| IO-02 | Data folder is `./data`, or the first argument | relative path resolved against the caller's working directory, not the script's | | | planned |
-| IO-03 | Quoted line: `status:"quoted"`, the eight quote values filled, `reason:null` | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
-| IO-04 | Rejected line keeps `order_id` and `duplicate`; `status:"rejected"`, a `reason`, the eight quote values `null` | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
-| IO-05 | `distance_km` is `null` before the distance rule | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
-| IO-06 | Numbers are JSON integers (`36000`, never `36000.0`) | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
-| IO-07 | Output keys in the brief's order: `order_id, status, lane, chargeable_g, base, surcharge, total, distance_km, pickup_date, promised_date, duplicate, reason` | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
-| IO-08 | `order_id` is echoed exactly as given | ids with spaces, Unicode, `<`/`&`, quotes | `internal/quote/quote_test.go` | green (formatter; end-to-end in Phase 4) |
+| IO-01 | `run.sh` reads one JSON order per line on stdin, writes one quote per line on stdout, in input order | empty input → empty output; last line without newline; CRLF line ends (I-17) | `cmd/quote/main_test.go`, `./examples.sh` | green |
+| IO-02 | Data folder is `./data`, or the first argument | relative path resolved against the caller's working directory, not the script's | `./examples.sh` (data argument); manual check from another directory | green |
+| IO-03 | Quoted line: `status:"quoted"`, the eight quote values filled, `reason:null` | `internal/quote/quote_test.go`, `./examples.sh` | green |
+| IO-04 | Rejected line keeps `order_id` and `duplicate`; `status:"rejected"`, a `reason`, the eight quote values `null` | `internal/quote/quote_test.go`, `./examples.sh` | green |
+| IO-05 | `distance_km` is `null` before the distance rule | `internal/quote/quote_test.go`, `./examples.sh` | green |
+| IO-06 | Numbers are JSON integers (`36000`, never `36000.0`) | `internal/quote/quote_test.go`, `./examples.sh` | green |
+| IO-07 | Output keys in the brief's order: `order_id, status, lane, chargeable_g, base, surcharge, total, distance_km, pickup_date, promised_date, duplicate, reason` | `internal/quote/quote_test.go`, `./examples.sh` | green |
+| IO-08 | `order_id` is echoed exactly as given | ids with spaces, Unicode, `<`/`&`, quotes | `internal/quote/quote_test.go`, `./examples.sh` | green |
 
 ## 2. Name normalisation (2.2.1)
 
@@ -83,15 +83,15 @@ next check runs.
 
 | ID | Rule | Edge cases to test | WE | Test | Status |
 |---|---|---|---|---|---|
-| D-01 | Motorbike hub = origin province; truck hub = origin region | | 0011–0013, 0001 | | planned |
-| D-02 | Pickup day = first day from the order date on with room for the chargeable weight, per hub and per day, in arrival order | | 0011–0013 | | planned |
-| D-03 | A day may be filled exactly | 60 kg hub, 60 kg booked → fits | | | planned |
-| D-04 | A rejected order takes no room | a TOO_HEAVY or NO_ROUTE order between two bookings | | | planned |
-| D-05 | Capacity board chosen by the **pickup day**, not the order date | board raises capacity on the day an order slips into | | | planned |
-| D-06 | Promised date = pickup day + lane `transit_days` (+ distance days, X-05) | `transit_days: 0` → same day; month and year boundaries | 0002, 0013 | | planned |
-| D-07 | TOO_HEAVY: chargeable weight greater than the capacity of the hub on the **order date**; it is the last check (I-10) | weight equal to capacity → quoted | 0015 | | planned |
-| D-08 | Capacity is in kg, weights in g: compare in grams | | 0011–0013 | | planned |
-| D-09 | Orders arriving later with an earlier date still fill that earlier day | out-of-order dates in one run | | | planned |
+| D-01 | Motorbike hub = origin province; truck hub = origin region | `internal/engine/dispatch_test.go` | green |
+| D-02 | Pickup day = first day from the order date on with room for the chargeable weight, per hub and per day, in arrival order | `internal/engine/dispatch_test.go` | green |
+| D-03 | A day may be filled exactly | 60 kg hub, 60 kg booked → fits | `internal/engine/dispatch_test.go` | green |
+| D-04 | A rejected order takes no room | a TOO_HEAVY or NO_ROUTE order between two bookings | `internal/engine/dispatch_test.go` | green |
+| D-05 | Capacity board chosen by the **pickup day**, not the order date | board raises capacity on the day an order slips into | `internal/engine/dispatch_test.go` | green |
+| D-06 | Promised date = pickup day + lane `transit_days` (+ distance days, X-05) | `transit_days: 0` → same day; month and year boundaries | `internal/engine/dispatch_test.go` | green |
+| D-07 | TOO_HEAVY: chargeable weight greater than the capacity of the hub on the **order date**; it is the last check (I-10) | weight equal to capacity → quoted | `internal/engine/dispatch_test.go` | green |
+| D-08 | Capacity is in kg, weights in g: compare in grams | `internal/engine/dispatch_test.go` | green |
+| D-09 | Orders arriving later with an earlier date still fill that earlier day | out-of-order dates in one run | `internal/engine/dispatch_test.go` | green |
 
 ## 6. Merger day (2.4)
 
@@ -106,16 +106,16 @@ The merger date is the `effective_from` of `mapping.csv`, read from the file.
 | M-05 | After the merger, LOCAL = same new province and same new ward | two old wards merged into one new ward → LOCAL | `internal/engine/price_test.go` | green |
 | M-06 | Before the merger: no conversion, district required on both, district rule for LOCAL | `internal/engine/price_test.go` | green |
 | M-07 | Mapping checks run after the input checks; `from` before `to` | `from` UNKNOWN_NEW_ADDRESS beats `to` UNKNOWN_WARD | `internal/engine/price_test.go` | green |
-| M-08 | From the merger date a motorbike order uses the hub of its new province | | 0014 | | planned |
-| M-09 | An older order that slips to or past the merger date is picked up from the hub its province has **on that day**; lane and price unchanged (I-06) | Bình Dương order slipping to the merger day books Hồ Chí Minh | 0016–0017 | | planned |
-| M-10 | Truck hubs do not change (I-12) | | | | planned |
+| M-08 | From the merger date a motorbike order uses the hub of its new province | `internal/engine/dispatch_test.go` | green |
+| M-09 | An older order that slips to or past the merger date is picked up from the hub its province has **on that day**; lane and price unchanged (I-06) | Bình Dương order slipping to the merger day books Hồ Chí Minh | `internal/engine/dispatch_test.go` | green |
+| M-10 | Truck hubs do not change (I-12) | `internal/engine/dispatch_test.go` | green |
 
 ## 7. Backward compatibility (2.4, AC-07) — two required tests
 
 | ID | Rule | How the test works | Test | Status |
 |---|---|---|---|---|
-| BC-01 | An order dated before the merger keeps addresses, lane, base, surcharge, total, vehicle and transit days exactly as if there were no mapping | Price the same pre-merger orders (including wards absent from the mapping) with the real mapping and with an empty one: lane, chargeable weight, base, surcharge, total, vehicle and transit days must be identical. A second case lets one order slip past the merger and checks that only its pickup hub and dates change (M-09) | | planned |
-| BC-02 | After the merger, the old and the new address of a place give the same quote apart from `order_id` | Two runs from the same starting state, one with the old-format address, one with the new-format address; compare every field except `order_id` | | planned |
+| BC-01 | An order dated before the merger keeps addresses, lane, base, surcharge, total, vehicle and transit days exactly as if there were no mapping | `TestBC01OldOrdersKeepTheirPrice`, `TestBC01ASlippingOrderChangesOnlyItsHubAndDates` | green |
+| BC-02 | After the merger, the old and the new address of a place give the same quote apart from `order_id` | `TestBC02OldAndNewAddressesGiveTheSameQuote` | green |
 
 ## 8. Distance rule (2.5, AC-10)
 
@@ -128,16 +128,16 @@ From the `effective_from` of `roads.json`.
 | X-03 | NO_ROUTE when no route joins the depots; a depot absent from `roads.json` has no route to another depot; runs after the mapping checks | same depot that is absent from `roads.json` → 0 km, not NO_ROUTE (I-13) | `internal/route/route_test.go`, `internal/engine/price_test.go` | green |
 | X-04 | Motorbike when distance ≤ `motorbike_max_km`, else truck; the vehicle picks fuel and hub; motorbike hub = new province, not the depot; lane and base unchanged | distance exactly at the limit → motorbike | `internal/engine/price_test.go` | green |
 | X-05 | Promised date + 1 day per **full** `extra_day_km` of distance | 499 → 0, 500 → 1, 1,630 → 3 | `internal/engine/price_test.go` | green |
-| X-06 | Dated before the rule: lane vehicle, no extra days, `distance_km: null`, whenever picked up | pre-rule order picked up after the rule date | `internal/engine/price_test.go` | partial (lane vehicle and null distance green; picked up after the rule date in 4.2) |
+| X-06 | Dated before the rule: lane vehicle, no extra days, `distance_km: null`, whenever picked up | pre-rule order picked up after the rule date | `internal/engine/price_test.go`, `internal/engine/dispatch_test.go` | green |
 | X-07 | A distance is searched once per pair of depots (cache) | `internal/route/route_test.go` | green (`Searches()` counts one search per pair) |
 
 ## 9. Running as a service (2.8)
 
 | ID | Rule | Edge cases to test | Test | Status |
 |---|---|---|---|---|
-| S-01 | A repeated `order_id` (quoted **or** rejected) prints its first line again with `duplicate: true`, even if the rest differs (required test) | duplicate of a rejected order; duplicate with a different weight | | planned |
-| S-02 | A duplicate takes no capacity | | | planned |
-| S-03 | 1,000,000 orders from `load/` in under 60 s on a laptop | measure wall time and peak memory; record both in the README | | planned |
+| S-01 | A repeated `order_id` (quoted **or** rejected) prints its first line again with `duplicate: true`, even if the rest differs (required test) | `internal/engine/dispatch_test.go` | green |
+| S-02 | A duplicate takes no capacity | `internal/engine/dispatch_test.go` | green |
+| S-03 | 1,000,000 orders from `load/` in under 60 s on a laptop | run by hand, see `docs/ai-log.md` | partial (4.3 s, 476 MB peak on an M2 Pro; benchmark script and README in Phase 6) |
 
 ## 10. Temporal and data-driven design (1.2, 2.1, 3.2)
 
@@ -148,7 +148,7 @@ From the `effective_from` of `roads.json`.
 | T-03 | Nothing reads the system clock | test or lint rule that fails on any clock call in the engine | planned |
 | T-04 | No value from `data/` appears in the code | grep the source for every number and name in `data/`; run all tests on a second data set with different values | planned |
 | T-05 | A quote depends only on the order, the data files, and the earlier orders of the run | same input twice → identical output | planned |
-| T-06 | Data is loaded once per run | | planned |
+| T-06 | Data is loaded once per run | green (`cmd/quote` loads the folder once, then reads lines) |
 
 ## 11. Data sets we build (the judges use their own)
 
@@ -171,9 +171,9 @@ line by line. Every difference is resolved against the brief.
 
 | ID | Deliverable | Status |
 |---|---|---|
-| DEL-01 | `run.sh` as in 2.7 | red (script done; engine is a skeleton that prints nothing) |
-| DEL-02 | Tests: BC-01, BC-02, a hub that fills up, a duplicate order, a route that is not the direct road | planned |
-| DEL-03 | One command that runs `examples/worked-examples.json` against the engine, each block from empty hubs | green (`./examples.sh`; worked examples 0/19 blocks, red until Phase 4) |
+| DEL-01 | `run.sh` as in 2.7 | green |
+| DEL-02 | Tests: BC-01, BC-02, a hub that fills up, a duplicate order, a route that is not the direct road | green (hub fills: `TestAHubFillsUp`; duplicate: `TestADuplicateOrder`; not the direct road: `TestShortestRouteIsNotTheDirectRoad`; BC-01, BC-02) |
+| DEL-03 | One command that runs `examples/worked-examples.json` against the engine, each block from empty hubs | green (`./examples.sh`: 19/19 blocks, 22/22 lines) |
 | DEL-04 | README: diagram of the engine; how the merger date is handled and why; answer to the scale question (what runs in parallel, what keeps arrival order, where state lives, for 20M orders on several machines) | planned |
 | DEL-05 | README: how we worked with AI — what we gave it (instruction files kept in the repo), what it did, what we did, how we checked, **one real mistake and how we found it** (from `docs/ai-log.md`) | planned |
 | DEL-06 | Season README template sections (team, how to run, how to test, approach, trade-offs, AI tools) | planned |
@@ -211,6 +211,8 @@ our reading and why. **James decides each one before it is coded.**
 | I-21 | Hub during the pickup-day search | Recomputed for each candidate day, together with that day's capacity board | 2.4.6 and order-0017: day 06-30 books Bình Dương, day 07-01 books Hồ Chí Minh |
 | I-22 | Format of the judge's live-change scenario file | The format of `examples/worked-examples.json` (blocks, each from empty hubs); our runner takes any file and any data folder | 3.1 asks for one command for the worked examples; the judge "runs a scenario file" |
 | I-23 | Layout of an output line | Exactly the brief's example layout: `{"key": value, "key": value}` with a space after each `:` and `,`; non-ASCII text written as is, not `\u` escaped. Approved by James on 2026-12-01 | Any JSON parser reads it the same; a text diff against the brief's lines also matches |
+| I-24 | An input line that breaks the promises of 2.7 (not JSON; no `order_id`, `created_at`, `from`, `to` or province; a `created_at` that is not a real date) | Write every line quoted so far, name the line number on stderr, exit 1. Approved by James on 2026-12-08 | Same rule as I-18 for data: a silent skip would shift every later answer by one line, and a made-up reason would be a wrong quote |
+| I-25 | Pickup search that never finds room (only possible when the data breaks its promises: a hub shrinks, or a hub an order uses is missing) | Search at most 3,660 days from the order date, then stop as in I-24. Approved by James on 2026-12-08 | Under the promises of 2.1 the search always ends: capacity never shrinks and TOO_HEAVY already rejected what cannot fit |
 
 ## 14. Decisions
 
@@ -227,6 +229,7 @@ Taken by James on 2026-12-01:
 5. **Data folder:** a copy of the example data ships in `jameslu/data` (I-19).
 6. **Interpretations I-01 … I-22 approved** as written in section 13, together
    with `docs/plan.md` (James, 2026-12-01).
+   I-23 approved on 2026-12-01; I-24 and I-25 approved on 2026-12-08.
 
 Still open:
 
