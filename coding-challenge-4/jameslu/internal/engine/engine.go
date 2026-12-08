@@ -1,6 +1,6 @@
 // Package engine turns an order into a quote. It is one sequential pass:
 // rule set → input checks → addresses → route → price (this file and
-// price.go), then dispatch and the first-output-per-order_id store (Phase 4).
+// price.go), then dispatch and the first answer per order_id (dispatch.go).
 package engine
 
 import (
@@ -8,6 +8,7 @@ import (
 
 	"mergerday/internal/dataset"
 	"mergerday/internal/date"
+	"mergerday/internal/quote"
 	"mergerday/internal/route"
 )
 
@@ -31,10 +32,13 @@ const (
 	Truck     = "truck"
 )
 
-// Engine holds the data of one run and, from Phase 4, its state.
+// Engine holds the data of one run and all of its state: the room booked per
+// hub and day, and the first answer per order_id. One goroutine uses it.
 type Engine struct {
-	data  *dataset.Data
-	roads *route.Graph
+	data   *dataset.Data
+	roads  *route.Graph
+	booked map[slot]int64
+	seen   map[string]quote.Quote
 }
 
 // New builds an engine over a loaded data folder.
@@ -44,7 +48,12 @@ func New(data *dataset.Data) (*Engine, error) {
 			return nil, fmt.Errorf("fees.json: the distance rule needs a fuel setting for %s", v)
 		}
 	}
-	return &Engine{data: data, roads: route.New(data.Roads.Roads)}, nil
+	return &Engine{
+		data:   data,
+		roads:  route.New(data.Roads.Roads),
+		booked: map[slot]int64{},
+		seen:   map[string]quote.Quote{},
+	}, nil
 }
 
 // Rules is the rule set of one order date. The merger and the distance rule
