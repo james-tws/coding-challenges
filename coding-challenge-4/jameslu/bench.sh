@@ -33,7 +33,7 @@ out="$here/bin/quotes-bench.jsonl"
 if /usr/bin/time -l true 2>/dev/null; then timeflag=-l    # macOS: max resident set size in bytes
 else timeflag=-v; fi                                     # GNU time: in kilobytes
 
-echo "machine: $(uname -sm); orders: $(wc -l < "$orders" | tr -d ' ') lines in $orders"
+echo "machine: $(uname -sm); orders: $(wc -l < "$orders" | tr -d ' ') lines in ${orders#"$here"/}"
 for run in $(seq 1 "$runs"); do
   start=$(date +%s.%N 2>/dev/null || date +%s)
   /usr/bin/time "$timeflag" "$here/run.sh" "$data" < "$orders" > "$out" 2> "$here/bin/time.txt"
