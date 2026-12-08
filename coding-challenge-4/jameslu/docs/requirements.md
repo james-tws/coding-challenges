@@ -144,10 +144,10 @@ From the `effective_from` of `roads.json`.
 | ID | Rule | How we check it | Status |
 |---|---|---|---|
 | T-01 | One "latest board on or before the date" lookup serves fuel and capacity | single function, used by both; unit test with unsorted boards | green (`dataset.Boards.LatestOnOrBefore`, `internal/dataset/board_test.go`; used for capacity in 4.2) |
-| T-02 | The order date chooses the rule set; merger and roads dates are read from data and handled the same way | engine runs correctly on data sets with other dates, including roads **before** the merger (section 11) | partial (`TestRoadsBeforeTheMerger`, `TestRulesFollowTheDatesInTheData`; other data sets in Phase 5) |
-| T-03 | Nothing reads the system clock | test or lint rule that fails on any clock call in the engine | planned |
-| T-04 | No value from `data/` appears in the code | grep the source for every number and name in `data/`; run all tests on a second data set with different values | planned |
-| T-05 | A quote depends only on the order, the data files, and the earlier orders of the run | same input twice → identical output | planned |
+| T-02 | The order date chooses the rule set; merger and roads dates are read from data and handled the same way | engine runs correctly on data sets with other dates, including roads **before** the merger (section 11) | green (`TestRoadsBeforeTheMerger`, `TestRulesFollowTheDatesInTheData`; DS-A with roads before the merger and fuel boards listed out of order; boundary table in section 11) |
+| T-03 | Nothing reads the system clock | test or lint rule that fails on any clock call in the engine | green (`internal/codecheck`: no non-test file imports `time`) |
+| T-04 | No value from `data/` appears in the code | grep the source for every number and name in `data/`; run all tests on a second data set with different values | green (`internal/codecheck` scans every string and decimal literal outside tests against every value of `data/` and `load/data/`, with a short list of numbers and words the brief fixes, each with its reason; data sets DS-A … DS-D) |
+| T-05 | A quote depends only on the order, the data files, and the earlier orders of the run | same input twice → identical output | green (`TestSameInputSameOutput`, every scenario set) |
 | T-06 | Data is loaded once per run | green (`cmd/quote` loads the folder once, then reads lines) |
 
 ## 11. Data sets we build (the judges use their own)
@@ -166,6 +166,57 @@ line by line. Every difference is resolved against the brief.
 | DS-C | Capacity boards that change while orders slip; a retired hub; a merged hub larger than both | board looked up by order date instead of pickup day; wrong hub after the merger |
 | DS-D | Road graph with multi-hop shortest paths, a disconnected component, a depot with no roads | Dijkstra bugs; NO_ROUTE edge cases |
 | DS-E | Names with every prefix, mixed case, extra spaces, NFD | normalisation |
+
+**Status (Phase 5, 2026-12-08): green.** Each set is `testdata/<set>/` with its
+`data/` (DS-E and the boundary set use the example data) and a `scenarios.json` in
+the worked-examples format. `testdata/build_scenarios.py` writes the scenario
+files; every expected value in it was worked out by hand, with the working in a
+comment next to the line. `go test ./cmd/quote` runs every set in process;
+`./datasets.sh` runs them through `run.sh`.
+
+| Set | Blocks | Lines |
+|---|---:|---:|
+| DS-A (with its boundary blocks) | 20 | 33 |
+| DS-B | 8 | 9 |
+| DS-C | 2 | 15 |
+| DS-D | 2 | 12 |
+| DS-E | 3 | 12 |
+| Boundaries of the example data | 7 | 30 |
+
+**Boundary table.** For each date in a data folder: the day before, the day,
+the day after, and an order that slips across it (order ids).
+
+| Date | Day −1 | Day | Day +1 | Slips across |
+|---|---|---|---|---|
+| Example fuel 06-26 (first) | x04 NO_PRICE_BOARD | x05 | x06 | n/a (nothing is priced before it) |
+| Example fuel 07-03 | x07 | x10 | x11 | x09 keeps 06-26's price |
+| Example fuel 08-28 | x12 | x15 | x16 | x14 keeps 07-03's price |
+| Example capacity 06-01 (first, before fuel) | x01 | x02 | x03 | n/a (all NO_PRICE_BOARD) |
+| Example capacity 07-01 = merger | x17, x19 TOO_HEAVY | x20 | x21 | x18 into the HCM hub; x23, x24 use the 60 kg board |
+| Example roads 09-01 | x26 | x29 | x30 | x28 stays a truck, no distance |
+| DS-A fuel 05-10 (first) | a01 NO_PRICE_BOARD | a02 | ab01 | n/a |
+| DS-A fuel 08-01 | a03 | a04 | ab02 | ab12 keeps 05-10's price |
+| DS-A fuel 10-01 | ab05 | a11, a12 | ab06 | — |
+| DS-A roads 08-10 (before the merger) | a05 | a06 | ab03 | ab09 stays a truck, no distance |
+| DS-A capacity 08-15 = merger | a13, a18 TOO_HEAVY, a19, a21 | a08, a09, a15 … a17, a20 UNKNOWN_WARD | ab04 | a14 into the HCM hub |
+
+**Invariant checker** (`internal/check`, `cmd/check`): one line per order with
+its `order_id`; repeats print the first line with `duplicate: true`; key order and
+whole numbers; nulls and a known reason on a rejected line; total = base +
+surcharge rounded half up; surcharge within the cap; chargeable ≥ weight;
+pickup ≥ order date; promised = pickup + transit + extra days; distance only from
+the roads date; booked weight per vehicle, hub and day within that day's board,
+with the hub worked out by the checker. Clean on the 1M run; on a deliberately
+broken engine that books nothing it reports the overfull hubs.
+
+**Independent oracle** (`oracle/`): a plain Python implementation written by a
+fresh AI session from the brief, the example data and the worked examples only,
+never shown our code. Its own notes and the ambiguities it resolved are in
+`oracle/NOTES.md`. `./crosscheck.sh` generates random orders for every data
+folder (`testdata/gen_orders.py`), runs the engine and the oracle, diffs line by
+line and runs the invariant checker. Results on 2026-12-08: 300,000 random orders
+(6 data folders × 10 seeds × 5,000), 0 differing lines, 0 violations; the 1M load
+file, identical output; all 111 hand-computed lines above pass on both.
 
 ## 12. Deliverables (3.1 and the season README)
 
@@ -213,6 +264,7 @@ our reading and why. **James decides each one before it is coded.**
 | I-23 | Layout of an output line | Exactly the brief's example layout: `{"key": value, "key": value}` with a space after each `:` and `,`; non-ASCII text written as is, not `\u` escaped. Approved by James on 2026-12-01 | Any JSON parser reads it the same; a text diff against the brief's lines also matches |
 | I-24 | An input line that breaks the promises of 2.7 (not JSON; no `order_id`, `created_at`, `from`, `to` or province; a `created_at` that is not a real date) | Write every line quoted so far, name the line number on stderr, exit 1. Approved by James on 2026-12-08 | Same rule as I-18 for data: a silent skip would shift every later answer by one line, and a made-up reason would be a wrong quote |
 | I-25 | Pickup search that never finds room (only possible when the data breaks its promises: a hub shrinks, or a hub an order uses is missing) | Search at most 3,660 days from the order date, then stop as in I-24. Approved by James on 2026-12-08 | Under the promises of 2.1 the search always ends: capacity never shrinks and TOO_HEAVY already rejected what cannot fit |
+| I-26 | A motorbike order whose hub is not on the capacity board (only possible when the data breaks the 2.1 promise that orders use hubs in the file; the example mapping sends Kiên Giang to An Giang and no board lists An Giang) | The hub's room is 0, so the order is TOO_HEAVY. Approved by James on 2026-12-08 | The literal reading of 2.3.4 (heavier than the daily capacity of its hub); the independent oracle chose the same without seeing our code; it never stops the run. Found by the oracle's notes, `oracle/NOTES.md` |
 
 ## 14. Decisions
 
@@ -229,7 +281,7 @@ Taken by James on 2026-12-01:
 5. **Data folder:** a copy of the example data ships in `jameslu/data` (I-19).
 6. **Interpretations I-01 … I-22 approved** as written in section 13, together
    with `docs/plan.md` (James, 2026-12-01).
-   I-23 approved on 2026-12-01; I-24 and I-25 approved on 2026-12-08.
+   I-23 approved on 2026-12-01; I-24, I-25 and I-26 approved on 2026-12-08.
 
 Still open:
 
