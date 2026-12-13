@@ -3,6 +3,7 @@ package codecheck
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"go/scanner"
 	"go/token"
 	"io/fs"
@@ -28,13 +29,60 @@ var allowedStrings = map[string]string{
 	"CROSS_REGION": "lane name", "motorbike": "vehicle of the distance rule (2.5.4)",
 	"truck": "vehicle of the distance rule (2.5.4)",
 }
-var allowedInts = map[int64]string{
-	0: "zero", 1: "one", 2: "two", 3: "three",
-	5:    "volume divisor (2.2.2)",
-	10:   "decimal base",
-	100:  "percent",
-	1000: "1,000 VND step and rounding (2.2.3, 2.2.4); grams per kg",
-	500:  "half of 1,000 for rounding half up (2.2.4)",
+
+// Numbers the brief fixes, or that arithmetic needs, may be literals only in the
+// places named here, although a data file holds the same number. A place is a
+// directory; constOnly means inside a const declaration there.
+type place struct {
+	dir       string
+	constOnly bool
+}
+
+var (
+	pricingConsts = place{"internal/pricing/", true}
+	datePkg       = place{"internal/date/", false}
+	numPkg        = place{"internal/num/", false}
+	quotePkg      = place{"internal/quote/", false}
+	checkTool     = place{"internal/check/", false} // restates the brief's rounding on its own
+)
+
+var allowedInts = map[int64]struct {
+	why   string
+	where []place
+}{
+	5:    {"volume divisor (2.2.2); calendar arithmetic", []place{pricingConsts, datePkg}},
+	10:   {"decimal base", []place{numPkg, datePkg, quotePkg, checkTool}},
+	30:   {"calendar arithmetic", []place{datePkg}},
+	100:  {"percent (2.2.3); calendar arithmetic", []place{pricingConsts, datePkg, checkTool}},
+	365:  {"calendar arithmetic", []place{datePkg}},
+	400:  {"calendar arithmetic", []place{datePkg}},
+	500:  {"half of 1,000 for rounding half up (2.2.4)", []place{checkTool}},
+	1000: {"1,000 VND step and rounding (2.2.3, 2.2.4); year digits", []place{pricingConsts, datePkg, checkTool}},
+}
+
+// smallInt is true for 0 to 3, which code needs everywhere (indexes, lengths,
+// the scale of kg to g). The data uses them too (transit days, a 3 % step), so
+// this check cannot see a hardcoded one; the data sets with other values
+// (testdata/ds-*) are what catch it.
+func smallInt(i int64) bool { return i >= 0 && i <= 3 }
+
+// intAllowed reports whether a decimal literal that equals a data value may
+// stand at this place of the source.
+func intAllowed(path string, i int64, inConst bool) bool {
+	if smallInt(i) {
+		return true
+	}
+	a, ok := allowedInts[i]
+	if !ok {
+		return false
+	}
+	path = filepath.ToSlash(path)
+	for _, p := range a.where {
+		if strings.Contains(path, p.dir) && (inConst || !p.constOnly) {
+			return true
+		}
+	}
+	return false
 }
 
 func dataValues(t *testing.T) (map[string]string, map[int64]string) {
@@ -103,12 +151,50 @@ func walk(v any, where string, keysAreNames bool, strs map[string]string, ints m
 
 func key(s string) string { return strings.ToLower(norm.NFC.String(strings.TrimSpace(s))) }
 
-// Calendar arithmetic, allowed in the date package only.
-var calendar = map[int64]bool{30: true, 365: true, 400: true}
+// literal is one string literal or decimal integer literal of the source.
+type literal struct {
+	pos     token.Position
+	kind    token.Token
+	lit     string
+	inConst bool // inside a const declaration
+}
 
-// literals calls f for every string literal and every decimal integer literal
-// of the source. Hex literals (bit masks) and shift counts are not quantities.
-func literals(t *testing.T, f func(pos token.Position, kind token.Token, lit string)) {
+// scan returns the literals of one file. Comments are skipped. Hex literals
+// (bit masks) and shift counts are not quantities.
+func scan(fset *token.FileSet, path string, src []byte) []literal {
+	var s scanner.Scanner
+	file := fset.AddFile(path, fset.Base(), len(src))
+	s.Init(file, src, nil, 0)
+	var out []literal
+	prev := token.ILLEGAL
+	inConst, depth := false, 0 // depth > 0: inside const ( ... )
+	for {
+		pos, tok, lit := s.Scan()
+		if tok == token.EOF {
+			return out
+		}
+		switch {
+		case prev == token.CONST && tok == token.LPAREN:
+			depth = 1
+		case prev == token.CONST:
+			inConst = true // one const spec, up to the end of its line
+		case depth > 0 && tok == token.LPAREN:
+			depth++
+		case depth > 0 && tok == token.RPAREN:
+			depth--
+		case depth == 0 && tok == token.SEMICOLON:
+			inConst = false
+		}
+		hex := strings.HasPrefix(lit, "0x") || strings.HasPrefix(lit, "0X")
+		if tok == token.STRING || tok == token.INT && !hex && prev != token.SHL {
+			out = append(out, literal{fset.Position(pos), tok, lit, inConst || depth > 0})
+		}
+		prev = tok
+	}
+}
+
+// literals calls f for every literal of every non-test Go file under roots.
+func literals(t *testing.T, f func(literal)) {
 	t.Helper()
 	fset := token.NewFileSet()
 	n := 0
@@ -122,20 +208,8 @@ func literals(t *testing.T, f func(pos token.Position, kind token.Token, lit str
 				return err
 			}
 			n++
-			var s scanner.Scanner
-			file := fset.AddFile(path, fset.Base(), len(src))
-			s.Init(file, src, nil, 0) // comments are skipped
-			prev := token.ILLEGAL
-			for {
-				pos, tok, lit := s.Scan()
-				if tok == token.EOF {
-					break
-				}
-				hex := strings.HasPrefix(lit, "0x") || strings.HasPrefix(lit, "0X")
-				if tok == token.STRING || tok == token.INT && !hex && prev != token.SHL {
-					f(fset.Position(pos), tok, lit)
-				}
-				prev = tok
+			for _, l := range scan(fset, path, src) {
+				f(l)
 			}
 			return nil
 		})
@@ -151,37 +225,77 @@ func literals(t *testing.T, f func(pos token.Position, kind token.Token, lit str
 // T-04: no number or name from a data folder is written in the code.
 func TestNoDataValueInTheCode(t *testing.T) {
 	strs, ints := dataValues(t)
-	literals(t, func(pos token.Position, kind token.Token, lit string) {
-		switch kind {
+	literals(t, func(l literal) {
+		switch l.kind {
 		case token.STRING:
-			s, err := strconv.Unquote(lit)
+			s, err := strconv.Unquote(l.lit)
 			if err != nil {
 				return
 			}
 			if where, ok := strs[key(s)]; ok && s != "" {
 				if _, allowed := allowedStrings[s]; !allowed {
-					t.Errorf("%s: %q is a value of %s", pos, s, where)
+					t.Errorf("%s: %q is a value of %s", l.pos, s, where)
 				}
 			}
 		case token.INT:
-			i, err := strconv.ParseInt(strings.ReplaceAll(lit, "_", ""), 0, 64)
+			i, err := strconv.ParseInt(strings.ReplaceAll(l.lit, "_", ""), 0, 64)
 			if err != nil {
 				return
 			}
-			if where, ok := ints[i]; ok {
-				if _, allowed := allowedInts[i]; !allowed && !(calendar[i] && strings.Contains(pos.Filename, "internal/date/")) {
-					t.Errorf("%s: %d is a value of %s", pos, i, where)
-				}
+			if where, ok := ints[i]; ok && !intAllowed(l.pos.Filename, i, l.inConst) {
+				t.Errorf("%s: %d is a value of %s", l.pos, i, where)
 			}
 		}
 	})
 }
 
+// The check itself: a number the brief fixes is allowed only at its named
+// place, and a data number anywhere else is caught (judge review F-1).
+func TestIntAllowedOnlyAtItsPlace(t *testing.T) {
+	cases := []struct {
+		path    string
+		i       int64
+		inConst bool
+		want    bool
+	}{
+		{"../../internal/pricing/pricing.go", 1000, true, true},
+		{"../../internal/pricing/pricing.go", 1000, false, false}, // first_block_g written in a function
+		{"../../internal/pricing/pricing.go", 100, false, false},
+		{"../../internal/pricing/pricing.go", 500, true, false}, // extra_block_g, even as a constant
+		{"../../internal/engine/price.go", 1000, true, false},
+		{"../../internal/engine/price.go", 500, false, false},
+		{"../../internal/engine/dispatch.go", 15000, true, false},
+		{"../../internal/check/check.go", 500, false, true},
+		{"../../internal/date/date.go", 365, false, true},
+		{"../../internal/engine/engine.go", 365, false, false},
+		{"../../internal/quote/quote.go", 10, false, true},
+		{"../../internal/engine/price.go", 10, false, false},
+		{"../../internal/engine/price.go", 3, false, true}, // 0 to 3: see smallInt
+	}
+	for _, c := range cases {
+		if got := intAllowed(c.path, c.i, c.inConst); got != c.want {
+			t.Errorf("intAllowed(%s, %d, const=%v) = %v, want %v", c.path, c.i, c.inConst, got, c.want)
+		}
+	}
+}
+
+func TestScanMarksConstDeclarations(t *testing.T) {
+	src := []byte("package p\n\nconst (\n\tA = 1000\n\tB = (2 + 5)\n)\n\nconst C = 100\n\nvar d = 1000 / 100\n\nfunc f() int { return 0x0f << 4 }\n")
+	var got []string
+	for _, l := range scan(token.NewFileSet(), "p.go", src) {
+		got = append(got, fmt.Sprintf("%s:%v", l.lit, l.inConst))
+	}
+	want := "1000:true 2:true 5:true 100:true 1000:false 100:false"
+	if strings.Join(got, " ") != want {
+		t.Errorf("got %q, want %q", strings.Join(got, " "), want)
+	}
+}
+
 // T-03: the engine never asks what day it is.
 func TestNoClock(t *testing.T) {
-	literals(t, func(pos token.Position, kind token.Token, lit string) {
-		if kind == token.STRING && lit == `"time"` {
-			t.Errorf("%s: imports time", pos)
+	literals(t, func(l literal) {
+		if l.kind == token.STRING && l.lit == `"time"` {
+			t.Errorf("%s: imports time", l.pos)
 		}
 	})
 }
