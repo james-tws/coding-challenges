@@ -36,6 +36,7 @@ go test ./...                 # unit tests, every scenario set in process, sourc
 ./datasets.sh                 # the worked examples and every data set under testdata/ through run.sh
 ./crosscheck.sh 5000 10       # engine vs the independent oracle on random orders (needs Python 3.9+)
 ./bench.sh                    # the 1M load test: time, peak memory, line count, invariants
+./mutate.sh                   # 15 deliberate bugs, one at a time: do the tests notice? (about a minute)
 ```
 
 `./examples.sh [scenario-file] [data-folder]` runs any file in the
@@ -128,11 +129,17 @@ flag in `RulesFor`, read from its own file.
 ### Design choices
 
 - **Every fee, block size, fuel setting, region, capacity, road and date comes
-  from the data folder.** `internal/codecheck` fails the build if any string or
+  from the data folder.** `go test ./internal/codecheck` fails if any string or
   decimal literal outside the tests equals a value from `data/` or `load/data/`.
-  The few numbers and words that the brief itself fixes are listed there, each
-  with its reason: lane names, the two vehicles, the volume divisor 5, the
-  1,000 VND step and rounding, and 100 for percent.
+  The words and numbers that the brief itself fixes are allowed only at named
+  places, each with its reason: the lane names and the two vehicles; the volume
+  divisor 5, the 1,000 VND step and rounding and 100 for percent in the
+  constant block of `internal/pricing`; calendar and digit arithmetic in
+  `internal/date` and `internal/num`; and the invariant checker in
+  `internal/check`, which restates the rounding on its own. The check has one
+  blind spot: 0 to 3 are allowed everywhere because code needs them, and the
+  example data uses them too (transit days, a 3 % step). The data sets with
+  other values (DS-A … DS-E) are what catch a hardcoded one of those.
 - **Pricing steps are separate pure functions** (`Lane`, `Chargeable`, `Base`,
   `Surcharge`, `Total`). Money and weights are `int64` from parsing to output.
   JSON numbers are read exactly from their tokens, so `1500.0` is whole, `1.5`
@@ -146,8 +153,12 @@ flag in `RulesFor`, read from its own file.
   keyed by (vehicle, hub, day). Input is read one line at a time and output is
   buffered. Output is flushed whenever no more input is waiting, so a caller
   that waits for each answer gets it straight away.
-- **Nothing reads the clock.** `internal/codecheck` fails if any non-test file
-  imports `time`.
+- **Nothing reads the clock.** `go test ./internal/codecheck` fails if any
+  non-test file imports `time`.
+- **Why Go.** One binary that starts fast, exact `int64` arithmetic, and a
+  standard library that already reads JSON and CSV. The only dependency is
+  `golang.org/x/text` for Unicode NFC. It is also the language James used in
+  Challenge 3, so the time went into the rules, not the tools.
 
 ### Where a rule change goes
 
@@ -186,11 +197,15 @@ does the state live?*
 
 First, a measurement. This engine runs 1M orders in about 4.4 s on one laptop (see Performance).
 Scaled linearly, 20M would take about 90 s on one core, so throughput alone does
-not need several machines. The real limits are memory and availability. Keeping
-the first answer per `order_id` took about 250 MB live for 950,000 ids, which
-would be roughly 5 GB for 20M ids. One machine is also one point of failure on
+not need several machines. The real limits are memory and availability. At the
+last garbage collection of the 1M run the whole live heap was about 250 MB
+(`GODEBUG=gctrace=1`), most of it the first answer for each of the 950,116
+distinct ids. That grows with the number of ids, so 20M
+ids would need in the order of 5 GB. One machine is also one point of failure on
 the busiest day of the year. Both figures are estimates from the 1M run, not
 measurements at 20M.
+
+The rest of this section is a design. Only the single-process version is built.
 
 **What runs in parallel.** Everything that depends only on the order and the
 data runs on as many workers as we like, with the data folder copied to each:
@@ -244,13 +259,24 @@ stream.
   key of "Bình Dương" for the old hub would split one hub's day across two
   owners. Keyed by the merged province, Bình Dương and Hồ Chí Minh always share
   an owner. The arrival order of a hub is the order of its partition's log.
+- **What "arrival" means across machines.** Two orders of one hub can sit in
+  different `order_id` partitions, so stages [1] and [2] may hand them to the
+  ledger in another order than the one in which they came in. In this design
+  the order of arrival at a hub is the order of its ledger log. If the business
+  needs the order of entry instead, the entry point stamps each order with a
+  sequence number, and each ledger books in that order, holding an order back
+  until every partition has passed its number (a watermark). That costs
+  latency, so we would add it only if asked.
 - **How far this parallelises.** There are at most 3 truck partitions and 34
-  motorbike partitions: one sequential stream per hub group. Each booking is a
-  few map operations, so even one hot hub (Hồ Chí Minh on 11.11) keeps up with
-  millions of orders per second.
-- **Recovery.** Each owner commits its log offset together with its state
-  (store or ledger). Replaying after a crash then neither books twice nor
-  changes a first answer.
+  motorbike partitions: one sequential stream per hub group. 20M orders in a
+  day are about 230 a second on average. Our whole engine, parsing and pricing
+  included, ran about 230,000 orders a second on one core (1M in 4.4 s). So even
+  if half of all orders went to one hub (Hồ Chí Minh on 11.11) at 100 times the
+  average rate, one ledger owner would keep up. This is an estimate from the 1M
+  run; we did not measure a ledger on its own.
+- **Recovery.** Each owner would commit its log offset together with its state
+  (store or ledger). Replaying after a crash would then neither book twice nor
+  change a first answer.
 - **The data folder** is read-only and copied to every worker. A new folder
   (a new fuel board) is a new version; each order uses the version in force when
   it arrived.
@@ -270,11 +296,12 @@ in `dispatch` is stage [3].
 | Required tests | backward compatibility rules 1 and 2, a hub that fills up, a duplicate order, a route that is not the direct road | `TestBC01…`, `TestBC02…`, `TestAHubFillsUp`, `TestADuplicateOrder`, `TestShortestRouteIsNotTheDirectRoad` |
 | Worked examples | the brief's 22 orders in 19 blocks | `./examples.sh`: 19/19 blocks, 22/22 lines |
 | Our own data sets | other dates (roads before the merger), fees, capacities, road graphs and names; 111 lines with values worked out by hand | `testdata/`, `./datasets.sh` |
+| Judge-review data sets | two data sets built by a separate AI session acting as a strict judge (merger after the roads date in one, before it in the other); 120 lines it worked out by hand | `testdata/judge-j1`, `testdata/judge-j2`, run by `./datasets.sh` and `go test` |
 | Boundary table | for every date in the data: the day before, the day, the day after, and an order that slips across it | [`requirements.md` §11](docs/requirements.md#11-data-sets-we-build-the-judges-use-their-own) |
 | Invariant checker | booked weight per hub and day within capacity, duplicates equal their first line, rounding, dates, key order | `cmd/check`; clean on the 1M run |
-| Independent oracle | a plain Python engine written from the brief by a separate AI session that never saw our code | `./crosscheck.sh`: 0 differing lines on 300,000 random orders over 6 data folders, and identical output on the 1M file |
-| Source checks | no data value in the code, no clock | `internal/codecheck` |
-| Mutation checks | deliberate bugs, to see whether the tests notice | 7 bugs in pricing, 13 in rules and routes, 13 in dispatch and the command, 15 for the Phase 5 layers; each caught, apart from two that cannot change any answer (see the AI log) |
+| Independent oracle | a plain Python engine written from the brief by a separate AI session that never saw our code | `./crosscheck.sh 5000 10`: 0 differing lines on 350,000 random orders over 7 data folders (all but `judge-j2`, whose fractional kg the oracle does not read), and identical output on the 1M file |
+| Source checks | no data value in the code (brief numbers only at named places; 0–3 left to the data sets), no clock | `go test ./internal/codecheck` |
+| Mutation checks | deliberate bugs, planted one at a time, to see whether the tests notice | `./mutate.sh`: 15/15 caught by `go test` or the cross-check. It first checks that both pass with no bug planted. Earlier, 33 bugs were planted by hand in Phases 2–4, and all were caught except two that cannot change any answer; those are recorded in the AI log, not scripted |
 
 ### Our data sets
 
@@ -289,6 +316,7 @@ assumptions. They are not real fees, prices or roads. Each set copies
 | DS-C | capacity boards that change while orders slip, a retired hub, a merged hub larger than both |
 | DS-D | a road graph whose shortest routes take several hops, a disconnected component, a depot with no roads, and a route of exactly one extra day |
 | DS-E | the example data, with names that differ by prefix, case, spacing and NFD |
+| judge-j1, judge-j2 | built by the judge-review session, not by us ([`docs/judge-review.md`](docs/judge-review.md)): other block sizes, step, cap, dates, capacities and roads, and most fees |
 
 The mapping rows in DS-D (Hải Dương, Hậu Giang, Cà Mau, …) follow the shape of
 the real 2025 merger, but they are test data, not a checked copy of it.
@@ -370,6 +398,11 @@ the brief asks. The main ones:
 - No value from `data/` in the code, and no clock.
 - Log every mistake.
 
+Two separate AI sessions were started with their own prompts, kept verbatim in
+[`docs/prompts/`](docs/prompts/): the one that wrote the oracle from the brief
+alone, and a strict judge review the day before the Deadline
+([`docs/judge-review.md`](docs/judge-review.md)).
+
 **What it did.** It drafted the requirement matrix, the plan and the
 interpretations. It wrote the tests first and then the code, built the data
 sets with hand-worked values, the invariant checker, the benchmark and these
@@ -387,9 +420,10 @@ reviewed each phase, and decided every commit.
   engine's output.
 - Every phase ended with a full test run and the worked examples.
 - When tests passed on their first run, mutation checks followed.
-- The independent oracle and the invariant checker covered 300,000 random
+- The independent oracle and the invariant checker covered 350,000 random
   orders and the 1M file.
-- The source checks fail on any data value or clock call in the code.
+- The source checks fail on a data value in the code (0 to 3 aside, which the
+  data sets cover) or on a clock call.
 
 **One mistake it made, and how we found it.** While setting up the scenario
 runner, the assistant said the worked examples had 14 blocks. It wrote that

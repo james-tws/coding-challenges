@@ -146,7 +146,7 @@ From the `effective_from` of `roads.json`.
 | T-01 | One "latest board on or before the date" lookup serves fuel and capacity | single function, used by both; unit test with unsorted boards | green (`dataset.Boards.LatestOnOrBefore`, `internal/dataset/board_test.go`; used for capacity in 4.2) |
 | T-02 | The order date chooses the rule set; merger and roads dates are read from data and handled the same way | engine runs correctly on data sets with other dates, including roads **before** the merger (section 11) | green (`TestRoadsBeforeTheMerger`, `TestRulesFollowTheDatesInTheData`; DS-A with roads before the merger and fuel boards listed out of order; boundary table in section 11) |
 | T-03 | Nothing reads the system clock | test or lint rule that fails on any clock call in the engine | green (`internal/codecheck`: no non-test file imports `time`) |
-| T-04 | No value from `data/` appears in the code | grep the source for every number and name in `data/`; run all tests on a second data set with different values | green (`internal/codecheck` scans every string and decimal literal outside tests against every value of `data/` and `load/data/`, with a short list of numbers and words the brief fixes, each with its reason; data sets DS-A … DS-D) |
+| T-04 | No value from `data/` appears in the code | grep the source for every number and name in `data/`; run all tests on a second data set with different values | green (`internal/codecheck` scans every string and decimal literal outside tests against every value of `data/` and `load/data/`, numbers the brief fixes allowed only at named places (5, 1,000 and 100 only in the `pricing` constant block; judge review F-1); 0–3 allowed everywhere, so hardcoded small values are left to data sets DS-A … DS-D and judge-j1/j2) |
 | T-05 | A quote depends only on the order, the data files, and the earlier orders of the run | same input twice → identical output | green (`TestSameInputSameOutput`, every scenario set) |
 | T-06 | Data is loaded once per run | green (`cmd/quote` loads the folder once, then reads lines) |
 
@@ -229,7 +229,7 @@ file, identical output; all 111 hand-computed lines above pass on both.
 | DEL-05 | README: how we worked with AI — what we gave it (instruction files kept in the repo), what it did, what we did, how we checked, **one real mistake and how we found it** (from `docs/ai-log.md`) | green (`README.md`: Working with AI) |
 | DEL-06 | Season README template sections (team, how to run, how to test, approach, trade-offs, AI tools) | green (`README.md`; the PR description is written after the Deadline) |
 | DEL-07 | TDD commit history: a failing-test commit before each implementation commit | green so far (`docs/demo-transcript.md`, last section); keep it for every later change |
-| DEL-08 | Every commit before the Deadline; PR opened after it | planned |
+| DEL-08 | Every commit before the Deadline; PR opened after it | in progress (commits up to `09f3454` pushed to the fork on 2026-12-13; PR after the Deadline) |
 | DEL-09 | Live rule change rehearsed: several 10-minute mock changes, each touching one place | planned |
 
 ## 13. Interpretations
@@ -285,6 +285,6 @@ Taken by James on 2026-12-01:
 
 Still open:
 
-7. The Deadline date (not stated in the repository).
+7. ~~The Deadline date~~ **Deadline: 2026-12-14** (James, 2026-12-13; time of day not given, so every commit is pushed to the fork on 2026-12-13 or early on 2026-12-14). Phase 8 judge review runs on 2026-12-13.
 8. Bonuses once the core is green: our own `roads.json` for all 63 provinces
    (creative), Community Assist (+5, peer reviews after the Deadline).
