@@ -324,8 +324,8 @@ the real 2025 merger, but they are test data, not a checked copy of it.
 ## Performance
 
 `./bench.sh` on an Apple M2 Pro (16 GB), Go 1.27, `./run.sh ../load/data` on
-the 1M file. Over nine runs on two days it took 4.31–5.05 s, with a peak
-resident memory of 432–476 MB. Every run printed 1,000,000 lines, and the
+the 1M file. Over twelve runs on three days it took 4.31–5.05 s, with a
+peak resident memory of 420–476 MB. Every run printed 1,000,000 lines, and the
 invariant checker found 0 violations. The latest three runs are in the demo
 transcript. About half the peak is garbage-collector headroom: with `GOGC=50`
 the peak is 367 MB at the same speed.
