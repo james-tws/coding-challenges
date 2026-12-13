@@ -12,8 +12,13 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 (cd "$here" && go build -o bin/quote ./cmd/quote && go build -o bin/check ./cmd/check)
 
+# Every data folder, except testdata/judge-j2: its capacities are fractions of
+# a kg (2.5), which our engine reads as whole grams but the oracle rejects at
+# load (oracle/NOTES.md, item 25), so the two cannot be compared there.
 folders=("$here/data" "$here/../load/data")
-for d in "$here"/testdata/*/data; do folders+=("$d"); done
+for d in "$here"/testdata/*/data; do
+  [[ "$d" == */judge-j2/data ]] || folders+=("$d")
+done
 
 status=0
 for data in "${folders[@]}"; do

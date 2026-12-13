@@ -1,0 +1,5 @@
+[
+  {"effective_from": "2025-08-20", "petrol_grade": "X", "petrol": 23999, "diesel_grade": "Y", "diesel": 18999},
+  {"effective_from": "2025-06-10", "petrol_grade": "X", "petrol": 21000, "diesel_grade": "Y", "diesel": 21500},
+  {"effective_from": "2025-07-15", "petrol_grade": "X", "petrol": 19000, "diesel_grade": "Y", "diesel": 25000}
+]

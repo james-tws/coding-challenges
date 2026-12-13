@@ -20,6 +20,8 @@ var scenarioSets = []struct{ name, file, data string }{
 	{"ds-d", "../../testdata/ds-d/scenarios.json", "../../testdata/ds-d/data"},
 	{"ds-e", "../../testdata/ds-e/scenarios.json", data},
 	{"boundaries", "../../testdata/boundaries/scenarios.json", data},
+	{"judge-j1", "../../testdata/judge-j1/scenarios.json", "../../testdata/judge-j1/data"},
+	{"judge-j2", "../../testdata/judge-j2/scenarios.json", "../../testdata/judge-j2/data"},
 }
 
 func TestScenarioSets(t *testing.T) {

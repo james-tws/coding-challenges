@@ -1,0 +1,11 @@
+[
+  {"effective_from": "2025-08-03",
+   "motorbike_kg_per_day": {"Hồ Chí Minh": 25, "Đồng Nai": 9, "Hà Nội": 10, "Đà Nẵng": 10},
+   "truck_kg_per_day": {"Nam": 30, "Trung": 10, "Bắc": 20}},
+  {"effective_from": "2025-06-01",
+   "motorbike_kg_per_day": {"Hồ Chí Minh": 10, "Bình Dương": 5, "Đồng Nai": 8, "Hà Nội": 10, "Bình Phước": 3, "Đà Nẵng": 6, "Quảng Nam": 4},
+   "truck_kg_per_day": {"Nam": 20, "Trung": 10, "Bắc": 20}},
+  {"effective_from": "2025-08-01",
+   "motorbike_kg_per_day": {"Hồ Chí Minh": 20, "Đồng Nai": 8, "Hà Nội": 10, "Đà Nẵng": 6},
+   "truck_kg_per_day": {"Nam": 20, "Trung": 10, "Bắc": 20}}
+]

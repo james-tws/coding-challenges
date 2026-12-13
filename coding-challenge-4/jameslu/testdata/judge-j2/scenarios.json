@@ -1,0 +1,37 @@
+[
+  {
+    "name": "J2",
+    "orders": [
+      {"order_id": "a", "created_at": "2025-06-14", "from": {"ward": "Phú Cường", "district": "Thủ Dầu Một", "province": "Bình Dương"}, "to": {"ward": "Phú Cường", "district": "Thủ Dầu Một", "province": "Bình Dương"}, "weight_g": 1500},
+      {"order_id": "b", "created_at": "2025-06-14", "from": {"ward": "Phú Cường", "district": "Thủ Dầu Một", "province": "Bình Dương"}, "to": {"ward": "Phú Cường", "district": "Thủ Dầu Một", "province": "Bình Dương"}, "weight_g": 1000},
+      {"order_id": "c", "created_at": "2025-06-14", "from": {"ward": "Phú Cường", "district": "Thủ Dầu Một", "province": "Bình Dương"}, "to": {"ward": "Phú Cường", "district": "Thủ Dầu Một", "province": "Bình Dương"}, "weight_g": 1501},
+      {"order_id": "d", "created_at": "2025-06-15", "from": {"ward": "Sài Gòn", "province": "Hồ Chí Minh"}, "to": {"ward": "Sài Gòn", "province": "Hồ Chí Minh"}, "weight_g": 3000},
+      {"order_id": "e", "created_at": "2025-06-15", "from": {"ward": "Bến Nghé", "district": "Quận 1", "province": "Hồ Chí Minh"}, "to": {"ward": "Bến Thành", "district": "Quận 1", "province": "Hồ Chí Minh"}, "weight_g": 700},
+      {"order_id": "f", "created_at": "2025-06-14", "from": {"ward": "Bến Nghé", "district": "Quận 1", "province": "Hồ Chí Minh"}, "to": {"ward": "Bến Thành", "district": "Quận 1", "province": "Hồ Chí Minh"}, "weight_g": 2500},
+      {"order_id": "g", "created_at": "2025-06-14", "from": {"ward": "Phú Cường", "district": "Thủ Dầu Một", "province": "Bình Dương"}, "to": {"ward": "Bến Nghé", "district": "Quận 1", "province": "Hồ Chí Minh"}, "weight_g": 600},
+      {"order_id": "h", "created_at": "2025-10-01", "from": {"ward": "Sài Gòn", "province": "Hồ Chí Minh"}, "to": {"ward": "Trấn Biên", "province": "Đồng Nai"}, "weight_g": 500},
+      {"order_id": "i", "created_at": "2025-10-01", "from": {"ward": "Thủ Dầu Một", "province": "Hồ Chí Minh"}, "to": {"ward": "Sài Gòn", "province": "Hồ Chí Minh"}, "weight_g": 500},
+      {"order_id": "j", "created_at": "2025-10-01", "from": {"ward": "Hội An", "province": "Đà Nẵng"}, "to": {"ward": "Hải Châu", "province": "Đà Nẵng"}, "weight_g": 500},
+      {"order_id": "k", "created_at": "2025-10-15", "from": {"ward": "Thủ Dầu Một", "province": "Hồ Chí Minh"}, "to": {"ward": "Sài Gòn", "province": "Hồ Chí Minh"}, "weight_g": 500},
+      {"order_id": "l", "created_at": "2025-10-01", "from": {"ward": "Bình Phước", "province": "Đồng Nai"}, "to": {"ward": "Sài Gòn", "province": "Hồ Chí Minh"}, "weight_g": 500},
+      {"order_id": "m", "created_at": "2025-09-30", "from": {"ward": "Bình Phước", "province": "Đồng Nai"}, "to": {"ward": "Sài Gòn", "province": "Hồ Chí Minh"}, "weight_g": 500},
+      {"order_id": "n", "created_at": "2025-10-01", "from": {"ward": "Hàng Bạc", "district": "Hoàn Kiếm", "province": "Hà Nội"}, "to": {"ward": "Hàng Đào", "district": "Hoàn Kiếm", "province": "Hà Nội"}, "weight_g": 500}
+    ],
+    "expected": [
+      {"order_id": "a", "status": "quoted", "lane": "LOCAL", "chargeable_g": 1500, "base": 13500, "surcharge": 1350, "total": 15000, "distance_km": null, "pickup_date": "2025-06-14", "promised_date": "2025-06-15", "duplicate": false, "reason": null},
+      {"order_id": "b", "status": "quoted", "lane": "LOCAL", "chargeable_g": 1000, "base": 13500, "surcharge": 1350, "total": 15000, "distance_km": null, "pickup_date": "2025-06-15", "promised_date": "2025-06-16", "duplicate": false, "reason": null},
+      {"order_id": "c", "status": "rejected", "lane": null, "chargeable_g": null, "base": null, "surcharge": null, "total": null, "distance_km": null, "pickup_date": null, "promised_date": null, "duplicate": false, "reason": "TOO_HEAVY"},
+      {"order_id": "d", "status": "quoted", "lane": "LOCAL", "chargeable_g": 3000, "base": 16500, "surcharge": 1650, "total": 18000, "distance_km": null, "pickup_date": "2025-06-15", "promised_date": "2025-06-16", "duplicate": false, "reason": null},
+      {"order_id": "e", "status": "quoted", "lane": "SAME_PROVINCE", "chargeable_g": 700, "base": 20500, "surcharge": 2460, "total": 23000, "distance_km": null, "pickup_date": "2025-06-15", "promised_date": "2025-06-17", "duplicate": false, "reason": null},
+      {"order_id": "f", "status": "quoted", "lane": "LOCAL", "chargeable_g": 2500, "base": 15000, "surcharge": 1500, "total": 17000, "distance_km": null, "pickup_date": "2025-06-14", "promised_date": "2025-06-15", "duplicate": false, "reason": null},
+      {"order_id": "g", "status": "quoted", "lane": "SAME_REGION", "chargeable_g": 600, "base": 28500, "surcharge": 2850, "total": 31000, "distance_km": null, "pickup_date": "2025-06-16", "promised_date": "2025-06-19", "duplicate": false, "reason": null},
+      {"order_id": "h", "status": "quoted", "lane": "SAME_REGION", "chargeable_g": 500, "base": 25000, "surcharge": 3000, "total": 28000, "distance_km": 50, "pickup_date": "2025-10-01", "promised_date": "2025-10-05", "duplicate": false, "reason": null},
+      {"order_id": "i", "status": "quoted", "lane": "SAME_PROVINCE", "chargeable_g": 500, "base": 18000, "surcharge": 1800, "total": 20000, "distance_km": 30, "pickup_date": "2025-10-01", "promised_date": "2025-10-03", "duplicate": false, "reason": null},
+      {"order_id": "j", "status": "quoted", "lane": "SAME_PROVINCE", "chargeable_g": 500, "base": 18000, "surcharge": 2160, "total": 20000, "distance_km": 31, "pickup_date": "2025-10-01", "promised_date": "2025-10-03", "duplicate": false, "reason": null},
+      {"order_id": "k", "status": "quoted", "lane": "SAME_PROVINCE", "chargeable_g": 500, "base": 18000, "surcharge": 0, "total": 18000, "distance_km": 30, "pickup_date": "2025-10-15", "promised_date": "2025-10-17", "duplicate": false, "reason": null},
+      {"order_id": "l", "status": "quoted", "lane": "SAME_REGION", "chargeable_g": 500, "base": 25000, "surcharge": 3000, "total": 28000, "distance_km": 110, "pickup_date": "2025-10-01", "promised_date": "2025-10-06", "duplicate": false, "reason": null},
+      {"order_id": "m", "status": "quoted", "lane": "SAME_REGION", "chargeable_g": 500, "base": 25000, "surcharge": 2500, "total": 28000, "distance_km": null, "pickup_date": "2025-09-30", "promised_date": "2025-10-03", "duplicate": false, "reason": null},
+      {"order_id": "n", "status": "quoted", "lane": "LOCAL", "chargeable_g": 500, "base": 12000, "surcharge": 1200, "total": 13000, "distance_km": 0, "pickup_date": "2025-10-01", "promised_date": "2025-10-02", "duplicate": false, "reason": null}
+    ]
+  }
+]
