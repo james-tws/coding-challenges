@@ -1,6 +1,6 @@
 // Package pricing holds the pricing steps of README 2.2, each a pure function
 // of its inputs: lane → chargeable weight → base fee → fuel surcharge → total.
-// Fees, block sizes and fuel settings come from fees.json; the three
+// Fees, block sizes and fuel settings come from fees.json; the
 // constants below come from the brief, which states them as rules, not data.
 package pricing
 
@@ -16,6 +16,7 @@ const (
 	VolumeDivisor  = 5    // volume_g = L × W × H / 5, rounded up
 	FuelStepVND    = 1000 // a surcharge step per full 1,000 VND above the reference
 	TotalRoundsVND = 1000 // the total is rounded to the nearest 1,000 VND, half up
+	Percent        = 100  // the surcharge settings are percents of the base
 )
 
 // Lane names (README 2.2.1).
@@ -80,7 +81,7 @@ func Surcharge(base, fuelPrice int64, fees *dataset.Fees, vehicle string) int64 
 		return 0
 	}
 	percent := min(num.SatMul(above/FuelStepVND, fees.SurchargePercentPerStep), fees.CapPercent)
-	return num.SatMul(base, percent) / 100
+	return num.SatMul(base, percent) / Percent
 }
 
 // Total is base plus surcharge, rounded to the nearest 1,000 VND, half up.
